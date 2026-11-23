@@ -1,0 +1,9 @@
+[data-gh-guide-label]::after {
+  content: attr(data-gh-guide-label);
+  display: inline;
+  margin-inline-start: .45em;
+  font-size: .85em;
+  font-weight: 500;
+  opacity: .76;
+  white-space: nowrap;
+}

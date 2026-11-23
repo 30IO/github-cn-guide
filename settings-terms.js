@@ -1,0 +1,415 @@
+// These labels are matched only inside the corresponding personal settings pages.
+const githubSettingsSharedTerms = [
+  ["Save", "保存", "保存当前表单中的设置。", ["Save changes"]],
+  ["Cancel", "取消", "放弃当前操作。"],
+  ["Close", "关闭", "收起当前弹窗或菜单。", ["Close dialog", "Close menu"]],
+  ["Edit", "编辑", "打开这一项的编辑界面。"],
+  ["Update", "更新", "提交对当前设置的更改。"],
+  ["Delete", "删除", "移除当前项目。请查看页面上显示的影响。", ["Remove"]],
+  ["Enable", "启用", "打开当前选项。"],
+  ["Disable", "停用", "关闭当前选项。"],
+  ["Enabled", "已启用", "这一选项处于开启状态。", ["On"]],
+  ["Disabled", "已停用", "这一选项处于关闭状态。", ["Off"]],
+  ["Create", "创建", "按当前表单填写的内容创建。"],
+  ["Filter", "筛选", "缩小当前结果的范围。", ["Filters"]],
+  ["Sort", "排序", "调整列表的排列顺序。"],
+  ["Export", "导出", "导出当前页面对应的记录。"],
+  ["View details", "查看详情", "查看这一项的详细信息。", ["More details", "Show more details"]],
+  ["Select repository", "选择仓库", "打开仓库选择器，选择这项设置要应用的仓库。", ["Select repositories"]],
+  ["Selected repositories", "指定仓库", "只对选中的仓库应用这项设置。"],
+  ["All repositories", "所有仓库", "将这项设置应用于列表包含的所有仓库。"],
+  ["Description", "说明", "填写用于描述这一项的文字。"],
+  ["Title", "标题", "填写便于自己识别这项内容的名称。"],
+  ["Learn more", "了解详情", "打开这一项的帮助文档。", ["Learn more.", "Learn more in the docs.", "Documentation", "View documentation"]],
+  ["Confirm access", "确认访问权限", "GitHub 要求重新验证身份才能显示此设置。"],
+  ["Confirm", "确认", "提交当前确认步骤。"]
+];
+
+const githubSettingsPages = [
+  [["/settings/appearance"], [
+    ["Theme preferences", "主题偏好", "选择 GitHub 的配色和明暗模式。"],
+    ["Theme mode", "主题模式", "可以固定使用一种主题，也可以跟随系统的明暗模式。"],
+    ["Single theme", "固定主题", "一直使用选定的主题。"],
+    ["Sync with system", "跟随系统", "系统在浅色和深色之间切换时，GitHub 会跟随。"],
+    ["Light theme", "浅色主题", "选择浅色模式使用的配色。", ["Light mode"]],
+    ["Dark theme", "深色主题", "选择深色模式使用的配色。", ["Dark mode"]],
+    ["Increase contrast", "提高对比度", "增强文字和界面元素与背景的对比。", ["Contrast"]],
+    ["Emoji skin tone preference", "表情肤色偏好", "为支持肤色变体的表情设定默认肤色。"],
+    ["Tab size preference", "制表符宽度", "设置一个制表符在代码中显示为几列。"],
+    ["Markdown editor font preference", "Markdown 编辑器字体", "设置撰写 Markdown 时使用的字体。"],
+    ["Use a fixed-width (monospace) font when editing Markdown", "使用等宽字体", "让 Markdown 编辑器内的字符占用固定宽度。"]
+  ]],
+  [["/settings/accessibility"], [
+    ["Keyboard shortcuts", "键盘快捷键", "配置浏览 GitHub 时使用的键盘快捷键。"],
+    ["Character keys", "单字符快捷键", "控制是否启用由单个字符触发的快捷键。"],
+    ["Motion", "动效", "管理自动播放的动画和动态图片。"],
+    ["Autoplay animated images", "自动播放动图", "控制 GIF 等动图是否自动播放。"],
+    ["Sync with system", "跟随系统", "按照操作系统的减少动态效果偏好设置动效。"],
+    ["Link underlines", "链接下划线", "通过下划线让正文中的链接更容易辨认。"],
+    ["Show link underlines", "显示链接下划线", "在正文链接下方显示下划线。"],
+    ["Hide link underlines", "隐藏链接下划线", "默认收起正文链接的下划线。"],
+    ["Hovercards", "悬停信息卡", "控制鼠标停在用户、仓库等链接上时是否显示信息卡。", ["Show hovercards"]],
+    ["Editor settings", "编辑器设置", "调整在 GitHub 编辑器中输入和粘贴的行为。"],
+    ["URL paste behavior", "网址粘贴方式", "选择把粘贴的网址插成格式化链接或保留为纯文本。"],
+    ["Formatted link", "格式化链接", "按编辑器支持的链接格式插入网址。"],
+    ["Plain text", "纯文本", "直接粘贴网址文本。"],
+    ["Assistive technology hints", "辅助技术提示", "管理提供给屏幕阅读器的使用提示。", ["Enable screen reader hint", "Disable screen reader hint"]],
+    ["Save keyboard shortcut preferences", "保存快捷键设置", "保存键盘快捷键选项。"],
+    ["Save motion preferences", "保存动效设置", "保存动效偏好。"],
+    ["Save content preferences", "保存内容偏好", "保存本区块的内容显示选项。"],
+    ["Save hovercard preferences", "保存悬停卡片设置", "保存悬停信息卡偏好。"],
+    ["Save editor settings", "保存编辑器设置", "保存网址粘贴等编辑选项。"],
+    ["Save assistive technology hint preferences", "保存辅助提示设置", "保存屏幕阅读器提示选项。"]
+  ]],
+  [["/settings/notifications"], [
+    ["Default notifications email", "默认通知邮箱", "选择用来接收 GitHub 邮件通知的地址。"],
+    ["Custom routing", "通知邮件分流", "为不同组织设置专门接收通知的邮箱。", ["Notifications/ Custom Routing"]],
+    ["Add new route", "添加分流规则", "为某个组织设置通知邮件的接收地址。"],
+    ["Subscriptions", "订阅通知", "管理关注内容、参与讨论或被提及时的通知。"],
+    ["Watching", "关注的活动", "设置关注仓库后接收通知的方式。"],
+    ["Participating, @mentions and custom", "参与、被提及及自定义通知", "设置参与讨论、被提及或自定义订阅后的通知方式。"],
+    ["Customize email updates", "自定义邮件更新", "选择把审查、推送和评论中的哪些更新发到邮箱。", ["Reviews, Pushes, Comments"]],
+    ["Ignored repositories", "已忽略的仓库", "查看已关闭通知的仓库。", ["View ignored repositories"]],
+    ["View watched repositories", "查看关注的仓库", "查看当前正在关注通知的仓库。"],
+    ["Actions", "Actions 通知", "设置工作流运行结果的提醒方式。"],
+    ["Dependabot alerts: New vulnerabilities", "新漏洞提醒", "选择是否提醒新发现的依赖漏洞。"],
+    ["Dependabot alerts: Email digest", "漏洞邮件摘要", "设置 Dependabot 漏洞摘要邮件。"],
+    ["Security campaign emails", "安全修复邮件", "控制是否接收安全修复活动的邮件。"],
+    ["Agent sessions", "代理会话通知", "选择如何接收代理会话的更新。"],
+    ["'Deploy key' alert email", "部署密钥提醒邮件", "控制是否接收新增部署密钥的邮件提醒。"],
+    ["In-product messages", "站内消息", "管理 GitHub 页面内的消息提示。"],
+    ["Notify me", "通知渠道", "打开菜单选择通过 GitHub、邮件或命令行接收通知。"],
+    ["Email", "邮件通知", "使用邮箱接收这类通知。"],
+    ["On GitHub", "GitHub 站内通知", "在 GitHub 的通知列表中接收这类通知。"],
+    ["Failed workflows only", "仅失败的工作流", "工作流运行失败时才发送该类通知。"],
+    ["Don't send", "不发送", "关闭这一类通知的发送。"]
+  ]],
+  [["/settings/billing"], [
+    ["Subscriptions", "订阅", "查看账号正在使用的订阅方案。", ["Manage subscriptions"]],
+    ["Metered usage", "按量计费用量", "查看按使用量计费的 GitHub 服务。"],
+    ["Usage by products", "按产品查看用量", "按 GitHub 产品查看用量明细。"],
+    ["Usage by repository", "按仓库查看用量", "按仓库查看归属到该仓库的使用量。"],
+    ["Timeframe", "时间范围", "选择要查看的日期范围。"],
+    ["Current month", "本月", "查看本月的用量。"],
+    ["Previous month", "上月", "查看上个月的用量。", ["Last month"]],
+    ["Group by", "分组方式", "按所选维度汇总用量，例如产品或仓库。"],
+    ["None", "不分组", "查看未经分组的用量。"],
+    ["Product", "产品", "按 GitHub 产品查看或汇总用量。"],
+    ["Repository", "仓库", "按仓库查看或汇总用量。"],
+    ["SKU", "计费项目", "按可独立计费的产品项目查看用量。"]
+  ]],
+  [["/settings/billing/usage"], [
+    ["Search or filter usage", "搜索或筛选用量", "按产品等条件筛选，用量图表会随条件更新。", ["Search or filter usage (chart updates as you type)"]],
+    ["Usage breakdown", "用量明细", "查看不同计费项目的用量和费用。", ["Show Usage Breakdown"]],
+    ["Show Usage", "显示用量", "显示当前筛选条件下的用量图表。"],
+    ["Gross amount", "原始金额", "查看折扣或抵扣前的金额。"],
+    ["Net amount", "净额", "查看页面所列折扣或抵扣之后的金额。"]
+  ]],
+  [["/settings/billing/ai_usage"], [
+    ["Overage spend", "超出额度的支出", "查看超过套餐内含额度的支出。"],
+    ["Model usage", "按模型查看用量", "查看各模型消耗的 GitHub AI Credits。", ["Models"]],
+    ["Days", "按天", "按日显示 AI 用量。"],
+    ["Included credits", "套餐内点数", "显示套餐内额度所覆盖的点数。"],
+    ["Included usage", "套餐内用量", "显示套餐内额度涵盖的使用量。"],
+    ["Additional credits", "额外点数", "显示超出套餐内额度的点数。"],
+    ["Additional usage", "额外用量", "显示超出内含额度的使用量。"],
+    ["Get usage report", "获取用量报告", "打开生成或导出 AI 用量报告的选项。"]
+  ]],
+  [["/settings/billing/budgets"], [
+    ["Budgets", "预算", "查看用量预算及其使用情况。"],
+    ["New budget", "新建预算", "打开新建用量预算的表单。"],
+    ["Scope", "范围", "按预算适用的范围筛选。"],
+    ["Included usage alerts", "内含用量提醒", "查看内含额度的提醒状态或调整提醒。"],
+    ["Filter by scope, repository, product or SKU", "筛选预算", "按范围、仓库、产品或计费项目筛选预算。"],
+    ["View budget actions", "预算操作", "打开这一条预算的操作菜单。"],
+    ["Budget amount", "预算金额", "设置这项预算的金额。", ["Budget"]],
+    ["Spent", "已支出", "显示这个预算范围内的实际支出。"],
+    ["Stop usage when budget limit is reached", "达到预算时停止用量", "设置达到预算后是否停止受这项预算控制的用量。"],
+    ["Budget alerts", "预算提醒", "设置用量达到指定比例时发送提醒。"]
+  ]],
+  [["/settings/billing/licensing"], [
+    ["Current GitHub base plan", "当前 GitHub 基础方案", "查看账号当前使用的 GitHub 基础方案。"],
+    ["Compare base plans", "比较基础方案", "打开方案对比，查看各方案的功能差异。", ["See all features and compare plans"]],
+    ["Upgrade to GitHub Pro", "升级到 GitHub Pro", "打开 GitHub Pro 升级流程。"],
+    ["Upgrade Individual Plan", "升级个人方案", "打开个人订阅升级流程。"],
+    ["Upgrade to Business", "升级到 Business", "查看 Business 方案及升级入口。"]
+  ]],
+  [["/settings/billing/payment_information"], [
+    ["Billing information", "账单资料", "管理出现在账单上的姓名和地址。", ["billing information section"]],
+    ["Payment method", "付款方式", "查看或管理用于支付 GitHub 账单的方式。"],
+    ["First name", "名", "填写出现在账单上的名字。"],
+    ["Last name", "姓", "填写出现在账单上的姓氏。"],
+    ["Address (Street, P.O. box)", "街道地址或邮政信箱", "填写主要账单地址。"],
+    ["Address line 2 (Apartment, suite, unit)", "地址补充", "可填写公寓号、套间号或单元号。"],
+    ["City", "城市", "填写账单地址所在的城市。"],
+    ["Country/Region", "国家或地区", "选择账单地址所在的国家或地区。", ["Country or region"]],
+    ["State/Province", "州或省", "填写账单地址所在的州或省。"],
+    ["Postal/Zip code (9-digit zip code for US)", "邮政编码", "填写账单地址的邮政编码。", ["Postal code", "Zip code"]],
+    ["Save billing information", "保存账单资料", "保存账单姓名和地址。"],
+    ["Coupon", "优惠券", "查看账单上可使用的优惠券。"],
+    ["Additional information", "补充账单资料", "查看或补充税号、公司名称等信息。", ["Extra billing information", "Add information"]],
+    ["VAT/GST ID", "增值税或商品服务税编号", "填写适用于账单的税务登记号。"],
+    ["Full business name or address of record", "登记的企业全称或地址", "填写账单所用的企业登记信息。"],
+    ["Save contact information", "保存联系资料", "保存当前弹窗中的补充账单资料。"]
+  ]],
+  [["/account/billing/history", "/settings/billing/history"], [
+    ["You have not made any payments.", "暂无付款记录", "当前账号还没有可查看的付款记录。"],
+    ["Receipt", "收据", "查看这笔付款的收据。", ["View receipt", "Download receipt"]]
+  ]],
+  [["/settings/billing/subscriptions"], [
+    ["Current plan", "当前方案", "查看正在使用的订阅和待生效的变更。"],
+    ["Start your first organization", "创建第一个组织", "了解如何在 GitHub 上建立组织。"],
+    ["Sponsorships", "赞助", "查看和管理通过 GitHub Sponsors 发起的赞助。"],
+    ["Learn more about organizations", "了解 GitHub 组织", "打开 GitHub 组织的说明。"],
+    ["Learn more about GitHub Sponsors", "了解 GitHub Sponsors", "打开 GitHub 赞助功能的说明。"]
+  ]],
+  [["/settings/education/benefits"], [
+    ["GitHub Education", "GitHub 教育计划", "查看面向学生和教师的 GitHub 资源。"],
+    ["Start an application", "开始申请", "打开教育权益申请窗口。"],
+    ["Education Benefits Application", "教育权益申请", "提交教育身份信息以申请相应权益。"]
+  ]],
+  [["/settings/emails"], [
+    ["Add email address", "添加邮箱", "输入要关联到账号的新邮箱。GitHub 会要求验证它。", ["Add"]],
+    ["Primary email address", "主邮箱", "管理账号使用的主要邮箱。", ["Select email to become primary"]],
+    ["Backup email address", "备用邮箱", "管理可用于安全通知和账号恢复的备用邮箱。", ["Select email to become backup"]],
+    ["Keep my email address private", "隐藏我的邮箱地址", "控制 GitHub 是否公开展示你的邮箱。"],
+    ["Block command line pushes that expose my email", "阻止泄露邮箱的命令行推送", "提交中含有私有邮箱地址时，阻止该推送。"],
+    ["Allow all verified emails", "允许所有已验证邮箱", "允许任一已验证邮箱用于对应的恢复设置。"],
+    ["Only allow primary email", "仅允许主邮箱", "将对应功能限制为只使用主邮箱。"],
+    ["Resend verification email", "重发验证邮件", "重新发送邮箱验证邮件。", ["Resend verification", "Resend"]],
+    ["Manage email preferences", "管理邮件偏好", "打开邮件接收偏好的设置。"],
+    ["Delete", "移除邮箱", "从账号中移除这条邮箱地址。", ["Delete: At least one email is required."]]
+  ]],
+  [["/settings/security", "/settings/passkeys"], [
+    ["Sign in methods", "登录方式", "查看和管理用于登录 GitHub 的方式。"],
+    ["Email", "邮箱登录", "查看与账号登录关联的邮箱。"],
+    ["Password", "密码", "管理账号的登录密码。"],
+    ["Change password", "更改登录密码", "展开修改密码表单。", ["Change password Hide"]],
+    ["Old password", "当前密码", "输入账号现用密码来验证身份。", ["Current password"]],
+    ["New password", "新密码", "填写你要设置的新密码。"],
+    ["Confirm new password", "确认新密码", "再次输入新密码以核对。", ["Confirm password"]],
+    ["Passkeys", "通行密钥", "管理用于快速验证身份的通行密钥。"],
+    ["Add passkey", "添加通行密钥", "打开注册通行密钥的流程。"],
+    ["Connect", "关联登录方式", "打开与所选登录服务的关联流程。"],
+    ["Two-factor authentication", "双重身份验证", "为登录增加第二步身份验证。", ["Two-factor authentication is not enabled yet."]],
+    ["Enable two-factor authentication", "启用双重身份验证", "打开双重身份验证的设置流程。"],
+    ["Are you sure you want to disable two-factor authentication?", "确认停用双重身份验证？", "继续会取消登录时额外的身份验证保护。"]
+  ]],
+  [["/settings/sessions"], [
+    ["Web sessions", "网页登录会话", "查看用于访问 GitHub 网页的登录会话。"],
+    ["GitHub Mobile sessions", "GitHub Mobile 会话", "查看 GitHub 移动应用的登录会话。"],
+    ["View session details", "查看会话详情", "打开该登录会话的设备和活动信息。"],
+    ["Revoke session", "撤销登录会话", "让对应的设备或浏览器退出此会话。", ["Revoke"]]
+  ]],
+  [["/settings/keys", "/settings/ssh", "/settings/gpg"], [
+    ["SSH keys", "SSH 密钥", "管理用于 GitHub 身份验证或签名的 SSH 密钥。"],
+    ["Authentication keys", "身份验证密钥", "用于通过 SSH 验证你对 GitHub 的访问。", ["Authentication key"]],
+    ["Signing key", "签名密钥", "用来验证提交或标签的签名。"],
+    ["New SSH key", "新建 SSH 密钥", "打开登记 SSH 公钥的表单。", ["Add new SSH key"]],
+    ["Key type", "密钥用途", "选择用于身份验证或用于签名。"],
+    ["Key", "公钥", "填写要关联到 GitHub 的公钥内容。"],
+    ["Add SSH key", "添加 SSH 公钥", "提交表单，将该 SSH 公钥关联到账号。"],
+    ["GPG keys", "GPG 密钥", "管理用于验证 Git 提交签名的 GPG 公钥。"],
+    ["New GPG key", "新建 GPG 密钥", "打开登记 GPG 公钥的表单。", ["Add new GPG key"]],
+    ["Add GPG key", "添加 GPG 公钥", "提交表单，将 GPG 公钥关联到账号。"],
+    ["Vigilant mode", "未验证提交标记", "开启后，GitHub 会突出显示未验证签名的提交。", ["Flag unsigned commits as unverified"]],
+    ["Are you sure you want to delete this SSH key?", "确认删除 SSH 密钥？", "账号将移除对这一 SSH 公钥的登记。", ["I understand, delete this SSH key"]]
+  ]],
+  [["/settings/credentials"], [
+    ["Overview", "凭据概览", "查看账号的令牌、应用授权和 SSH 密钥。"],
+    ["Fine-grained personal access tokens", "细粒度个人访问令牌", "查看可限制到指定仓库和权限的令牌。"],
+    ["Personal access tokens (classic)", "经典个人访问令牌", "查看使用权限范围配置的传统令牌。"],
+    ["Authorized OAuth apps", "已授权的 OAuth 应用", "查看你授权访问 GitHub 的 OAuth 应用。"],
+    ["Authorized GitHub Apps", "已授权的 GitHub Apps", "查看获得你授权的 GitHub Apps。"],
+    ["SSH keys", "SSH 密钥", "查看与账号关联的 SSH 公钥。"]
+  ]],
+  [["/settings/organizations"], [
+    ["New organization", "新建组织", "打开创建 GitHub 组织的流程。"],
+    ["Move to an organization", "迁移到组织", "查看将个人项目迁移到组织的选项。"],
+    ["You are not a member of any organizations.", "尚未加入组织", "当前账号没有组织成员资格。"]
+  ]],
+  [["/settings/enterprises"], [
+    ["You don't have any enterprises", "暂无企业账号", "这里会显示当前账号可访问的 GitHub 企业账号。"],
+    ["Learn more about enterprises", "了解企业账号", "打开 GitHub 企业账号的说明。"]
+  ]],
+  [["/settings/blocked_users"], [
+    ["Block a user", "查找要屏蔽的用户", "通过搜索选择你想屏蔽的 GitHub 用户。"],
+    ["Block user", "屏蔽用户", "限制选中用户与你在 GitHub 上的互动。"],
+    ["Close all open issues, pull requests, and discussions opened by this user", "关闭该用户仍打开的内容", "屏蔽时一并关闭 GitHub 在此列出的议题、拉取请求和讨论。"],
+    ["Add an optional note", "添加备注", "可以记录你屏蔽此用户的原因。"],
+    ["Warn me when blocked users have contributed to a repository", "提醒被屏蔽用户的贡献", "浏览有被屏蔽用户贡献的仓库时显示提醒。"],
+    ["Unblock", "解除屏蔽", "解除对当前用户的屏蔽。"]
+  ]],
+  [["/settings/interaction_limits"], [
+    ["Temporary interaction limits", "临时互动限制", "按用户类型暂时限制公开仓库中的互动。"],
+    ["Limit to existing users", "限符合条件的现有用户", "暂时限制近期注册且没有符合条件的既往贡献或协作权限的用户。", ["Enable interaction limit to existing users"]],
+    ["Limit to prior contributors", "限以往贡献者", "在选定时长内，将相关互动限定为符合条件的贡献者和协作者。", ["Enable interaction limit to prior contributors"]],
+    ["Limit to repository collaborators", "限仓库协作者", "在选定时长内，只允许有相应仓库权限的用户进行相关互动。", ["Enable interaction limit to repository collaborators"]],
+    ["24 hours", "24 小时", "将限制启用 24 小时。"],
+    ["3 days", "3 天", "将限制启用 3 天。"],
+    ["1 week", "1 周", "将限制启用 1 周。"],
+    ["1 month", "1 个月", "将限制启用 1 个月。"],
+    ["6 months", "6 个月", "将限制启用 6 个月。"]
+  ]],
+  [["/settings/code_review_limits"], [
+    ["Limit reviews on all repositories", "限制所有仓库的审查", "限制哪些人可以在你名下的公开仓库中批准拉取请求或要求修改。"],
+    ["Remove review limits from all repositories", "取消所有仓库的审查限制", "移除从个人账号统一设置的审查限制。"]
+  ]],
+  [["/settings/repositories", "/settings/deleted-repositories"], [
+    ["Repository default branch", "仓库默认分支", "设置新建仓库使用的默认分支名。", ["Default branch name", "Default branch"]],
+    ["Commit comments", "提交评论", "选择新建仓库是否默认开放提交评论。"],
+    ["Enabled by default", "默认开启", "新建仓库时默认启用提交评论。"],
+    ["Disabled by default", "默认关闭", "新建仓库时默认关闭提交评论。"],
+    ["Deleted repositories", "已删除的仓库", "查看可恢复的已删除仓库。"],
+    ["Restore", "恢复仓库", "打开该仓库的恢复操作。"]
+  ]],
+  [["/settings/issue-types"], [
+    ["New type", "新建议题类型", "打开创建议题类型的表单。", ["Issue types / Create new"]],
+    ["Type name", "类型名称", "填写一个用于分类议题的名称。"],
+    ["Color", "颜色", "选择议题类型的显示颜色。"],
+    ["Pinned issue fields", "固定的议题字段", "选择创建或查看此类型议题时优先显示的字段。"],
+    ["No pinned fields yet", "尚无固定字段", "当前类型还没有配置固定字段。"],
+    ["Add field", "添加字段", "将已有字段固定到此议题类型。"]
+  ]],
+  [["/settings/issue-fields"], [
+    ["New field", "新建议题字段", "打开创建议题字段的表单。", ["Issue fields / New field"]],
+    ["Add starter fields", "添加预设字段", "添加 GitHub 提供的起始字段。"],
+    ["Field name", "字段名称", "填写议题里显示的字段名。"],
+    ["Field type", "字段类型", "选择文本、数字、日期或单选等字段类型。"],
+    ["Permissions", "字段可见范围", "设置谁能看到公开仓库议题中的这个字段。"],
+    ["Restricted", "受限", "将字段限制为有相应仓库权限的成员和协作者可见。"],
+    ["Public", "公开", "允许能访问该公开议题的访客查看字段。"],
+    ["Text", "文本", "用文本记录字段值。"],
+    ["Number", "数字", "用数字记录字段值。"],
+    ["Date", "日期", "用日期记录字段值。"],
+    ["Single select", "单选", "从预先设置的选项中选一个值。", ["Single-select"]]
+  ]],
+  [["/settings/codespaces"], [
+    ["Dotfiles", "个人开发配置", "选择含配置文件的仓库，用来初始化新的 Codespace。", ["Automatically install dotfiles"]],
+    ["Secrets", "环境机密", "设置在 Codespaces 中使用的敏感变量。", ["Codespace user secrets"]],
+    ["New secret", "新建机密", "打开新建 Codespaces 机密的表单。"],
+    ["GPG verification", "GPG 签名验证", "管理 Codespaces 中的 Git 提交签名验证。"],
+    ["Settings Sync", "编辑器设置同步", "同步 VS Code 的偏好与扩展设置。"],
+    ["Trusted repositories", "受信任的仓库", "选择可以使用签名验证或双向同步的仓库。"],
+    ["Access and security Deprecated", "访问和安全（已弃用）", "此区块是已弃用的访问配置。", ["Access and security"]],
+    ["Editor preference", "编辑器偏好", "选择默认用哪个编辑器打开 Codespaces。"],
+    ["Default idle timeout", "默认空闲超时", "设置 Codespace 无操作多久后自动停止。"],
+    ["Default retention period", "默认保留时间", "设置停止的 Codespace 保留多久再自动删除。"],
+    ["Host image version preference", "主机镜像版本", "为新的 Codespace 选择稳定版或测试版镜像。"],
+    ["Stable", "稳定版", "使用稳定的 Codespaces 主机镜像。"],
+    ["Beta", "测试版", "尝试较新的 Codespaces 主机镜像。"],
+    ["Region", "运行区域", "设置新 Codespace 默认使用的运行区域。", ["Choose your default region"]],
+    ["Set automatically", "自动选择", "由 GitHub 选择合适的 Codespaces 区域。"],
+    ["Set manually", "手动选择", "手动指定 Codespaces 区域。"]
+  ]],
+  [["/settings/packages"], [
+    ["Packages permissions", "软件包权限", "管理 GitHub Packages 的默认权限。"],
+    ["Default Package Setting", "软件包默认设置", "设置新软件包如何取得访问权限。"],
+    ["Inherit access from source repository", "继承源仓库的访问权限", "让新软件包默认沿用其源仓库的访问权限。"],
+    ["Deleted Packages", "已删除的软件包", "查看已删除的软件包及可用的恢复操作。"]
+  ]],
+  [["/settings/copilot"], [
+    ["Getting started", "开始使用", "查看将 Copilot 用于编辑器、网页等场景的入口。"],
+    ["Install Copilot in your editor", "在编辑器中安装 Copilot", "查看受支持编辑器的安装方式。"],
+    ["Chat with Copilot anywhere", "与 Copilot 对话", "查看可以使用 Copilot 聊天的入口。"],
+    ["Usage", "Copilot 用量", "查看 Copilot 套餐对应的额度和使用进度。"],
+    ["Privacy", "Copilot 隐私设置", "查看与 Copilot 数据和隐私有关的设置。"],
+    ["Visibility", "显示设置", "管理 Copilot 功能在界面中的可见性。"],
+    ["Suggestions matching public code", "与公开代码匹配的建议", "控制是否显示与公开代码匹配的建议。"],
+    ["Enabled", "启用", "让当前 Copilot 功能可用。", ["Enabled You will have access to the feature"]],
+    ["Disabled", "停用", "关闭当前 Copilot 功能。", ["Disabled You won't have access to the feature"]],
+    ["Allowed", "允许", "允许这项 Copilot 功能或行为。", ["Allowed GitHub Copilot will show suggestions matching public code."]],
+    ["Blocked", "阻止", "阻止这项 Copilot 功能或行为。", ["Blocked GitHub Copilot won't show suggestions matching public code."]],
+    ["Upgrade plan", "升级套餐", "打开 Copilot 套餐升级页面。"],
+    ["Get Copilot from an organization", "由组织提供 Copilot", "了解通过组织取得 Copilot 使用权限的方式。"]
+  ]],
+  [["/settings/copilot/coding_agent"], [
+    ["Copilot in the cloud", "云端 Copilot", "设置在云端运行的 Copilot 代理。"],
+    ["Your repositories", "你的仓库", "查看这一账号的仓库访问配置。"],
+    ["Repository access", "仓库访问范围", "管理云端代理可访问的仓库。"],
+    ["Agent Merge", "Agent Merge", "管理代理自动处理合并的偏好。"],
+    ["Enable Agent Merge automatically for pull requests I create", "自动启用 Agent Merge", "对自己创建的拉取请求自动启用此功能。"],
+    ["Dotfiles", "个人开发配置", "配置云端环境使用的个人配置文件。", ["Automatically install dotfiles"]]
+  ]],
+  [["/settings/pages"], [
+    ["Verified domains", "已验证的域名", "查看适用于 GitHub Pages 的已验证域名。"],
+    ["There are no verified domains.", "尚无已验证域名", "当前账号没有已验证的 Pages 域名。"],
+    ["Add a domain", "添加域名", "打开 GitHub Pages 的域名验证流程。", ["Add domain"]],
+    ["Domain", "域名", "填写要验证的自定义域名。"],
+    ["Verify", "验证域名", "检查域名是否已按页面要求配置。"]
+  ]],
+  [["/settings/replies"], [
+    ["Add a saved reply", "新建常用回复", "创建一段可重复插入的回复文字。", ["Create a new saved reply", "Add saved reply", "Select a reply"]],
+    ["Saved reply title", "常用回复标题", "填写用于识别这条回复的标题。"],
+    ["Comment", "回复内容", "填写常用回复的正文。"],
+    ["Write", "编写", "切换到 Markdown 编辑。"],
+    ["Preview", "预览", "查看 Markdown 渲染后的效果。"],
+    ["Add files", "添加附件", "选择要加入回复正文的文件。", ["Add files Paste, drop, or click to add files"]]
+  ]],
+  [["/settings/security_analysis"], [
+    ["Push protection for yourself", "个人推送保护", "推送时检测可能泄露的机密并拦截相应提交。", ["Push protection"]],
+    ["Repositories", "仓库安全设置", "管理应用于账号名下仓库的代码安全选项。"],
+    ["Private vulnerability reporting", "私密漏洞报告", "允许用户通过私密渠道向维护者报告漏洞。"],
+    ["Dependency graph", "依赖关系图", "查看仓库使用的依赖及其依赖关系。"],
+    ["Dependabot", "Dependabot", "管理自动检查依赖的提醒与更新。"],
+    ["Dependabot alerts", "Dependabot 漏洞提醒", "在依赖存在已知漏洞时发出提醒。"],
+    ["Dependabot security updates", "Dependabot 安全更新", "自动创建更新依赖以修复漏洞的拉取请求。"],
+    ["Grouped security updates", "合并安全更新", "把符合条件的多个依赖安全更新合并到较少的拉取请求中。"],
+    ["Dependabot on self-hosted runners", "在自托管运行器中运行 Dependabot", "允许用自己的运行器执行 Dependabot 作业。", ["dependabot self-hosted"]],
+    ["Enable by default for new public repositories", "新建公开仓库默认启用", "创建公开仓库时默认打开这一项。", ["Automatically enable for new public repositories"]],
+    ["Enable by default for new private repositories", "新建私有仓库默认启用", "创建私有仓库时默认打开这一项。"],
+    ["Enable by default for new repositories", "新建仓库默认启用", "创建仓库时默认打开这一项。", ["Automatically enable for new repositories"]],
+    ["Configure alert notifications", "配置安全提醒通知", "打开安全警报的通知设置。"]
+  ]],
+  [["/settings/installations", "/settings/applications", "/settings/apps/authorizations"], [
+    ["Installed GitHub Apps", "已安装的 GitHub Apps", "查看安装到账号或仓库的 GitHub Apps。"],
+    ["Authorized GitHub Apps", "已授权的 GitHub Apps", "查看代表你访问 GitHub 的 GitHub Apps。"],
+    ["Authorized OAuth Apps", "已授权的 OAuth 应用", "查看已获得账号授权的 OAuth 应用。"],
+    ["Review request", "查看安装请求", "查看应用申请访问的范围。"],
+    ["Configure", "配置应用", "打开已安装应用的配置页。"],
+    ["Revoke", "撤销应用授权", "撤销该应用以当前账号访问 GitHub 的权限。", ["I understand, revoke access"]],
+    ["Revoke all", "撤销全部应用授权", "移除当前列表中所有应用的授权。", ["I understand, revoke access for everything"]],
+    ["Are you sure you want to revoke authorization?", "确认撤销该应用授权？", "应用将失去通过这一授权访问 GitHub 的权限。"],
+    ["Are you sure you want to revoke access for all applications?", "确认撤销全部应用的授权？", "这个操作会影响列表中的所有应用。"],
+    ["Type your username to confirm.", "输入用户名以确认", "GitHub 用用户名核对要操作的账号。"],
+    ["Alphabetical", "按字母排序", "根据应用名称排列列表。"],
+    ["Recently used", "最近使用", "将最近使用的应用排在前面。"],
+    ["Least recently used", "最久未使用", "将最久未使用的应用排在前面。"]
+  ]],
+  [["/settings/reminders"], [
+    ["No reminders", "暂无定时提醒", "这里会显示为当前账号配置的提醒。"],
+    ["Add a reminder", "添加定时提醒", "打开设置定时提醒的表单。", ["New reminder"]]
+  ]],
+  [["/settings/security-log"], [
+    ["Search audit logs", "搜索安全日志", "按操作类型等条件查找账号安全事件。", ["Search security log", "Search audit log"]],
+    ["Export", "导出安全日志", "打开安全日志导出菜单。"],
+    ["JSON", "JSON", "选择 JSON 格式的安全日志。"],
+    ["CSV", "CSV", "选择 CSV 表格格式的安全日志。"]
+  ]],
+  [["/settings/sponsors-log"], [
+    ["Period", "统计时段", "选择要查看的赞助活动时段。"],
+    ["All-time", "全部时间", "查看所有时间的赞助活动。", ["All time"]],
+    ["Filter activity", "筛选赞助活动", "按时段或类型筛选赞助记录。"],
+    ["No sponsorship activity in this time period", "该时段没有赞助活动", "当前筛选条件下没有匹配的记录。"]
+  ]],
+  [["/settings/apps", "/settings/developers", "/settings/personal-access-tokens", "/settings/tokens"], [
+    ["GitHub Apps", "GitHub App", "查看或创建使用 GitHub App 授权体系的应用。"],
+    ["New GitHub App", "新建 GitHub App", "打开登记新 GitHub App 的表单。", ["Register a new GitHub App"]],
+    ["OAuth Apps", "OAuth 应用", "查看或登记通过 OAuth 获得 GitHub 授权的应用。"],
+    ["New OAuth app", "新建 OAuth 应用", "打开登记新 OAuth 应用的表单。", ["Register a new OAuth application"]],
+    ["Personal access tokens", "个人访问令牌", "管理用于从命令行或 API 访问 GitHub 的令牌。", ["Personal access tokens (classic)", "Tokens (classic)"]],
+    ["Fine-grained personal access tokens", "细粒度访问令牌", "可以将令牌限定在指定资源和权限。", ["Fine-grained tokens"]],
+    ["Generate new token", "生成新令牌", "打开创建细粒度访问令牌的流程。", ["Generate new token Fine-grained, repo-scoped"]],
+    ["Generate new token (classic)", "生成经典令牌", "打开创建经典访问令牌的流程。", ["Generate new token (classic) For general use"]],
+    ["Token name", "令牌名称", "填写用于识别令牌用途的名称。", ["Note"]],
+    ["Expiration", "过期时间", "设置令牌何时失效。"],
+    ["Resource owner", "资源所有者", "选择令牌要访问其资源的个人或组织账号。"],
+    ["Repository access", "仓库访问范围", "选择令牌可以访问的仓库。"],
+    ["Permissions", "访问权限", "选择这个令牌或应用能执行哪些操作。", ["Select scopes"]],
+    ["Application name", "应用名称", "填写应用显示在 GitHub 上的名称。", ["GitHub App name"]],
+    ["Homepage URL", "应用主页网址", "填写访问者可打开的应用主页。"],
+    ["Authorization callback URL", "授权回调网址", "填写授权结束后 GitHub 要返回的应用地址。", ["Callback URL"]],
+    ["Webhook URL", "Webhook 地址", "填写接收 GitHub 事件通知的服务器地址。"],
+    ["Register application", "注册应用", "提交表单，把应用登记到 GitHub。", ["Create GitHub App"]]
+  ]]
+];

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub 中文引导",
+  "version": "0.4.6",
+  "description": "从 GitHub 首页开始，用中英双语标签找项目、看懂仓库操作。",
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*"],
+      "js": ["terms.js", "settings-terms.js", "release-files.js", "guide.js"],
+      "css": ["labels.css"]
+    }
+  ]
+}
