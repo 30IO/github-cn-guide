@@ -1,4 +1,5 @@
 (() => {
+  if (document.getElementById("github-chinese-guide")) return;
   const host = document.createElement("div");
   host.id = "github-chinese-guide";
   const root = host.attachShadow({ mode: "open" });
@@ -32,7 +33,7 @@
       padding:12px 14px; border-inline-start:3px solid var(--accent); }
     .hint[popover] { inset:auto; margin:0; }
     .header { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
-    h2,h3,p { margin:0; }
+    h2,h3,p { margin:0; overflow-wrap:anywhere; }
     h2,h3 { font-size:15px; }
     .help,.message,.english { color:var(--muted); font-size:13px; }
     .help,.message,.hint p { margin-top:6px; }
@@ -42,9 +43,12 @@
     .search { width:100%; margin-top:10px; padding:7px 9px; border:1px solid var(--line);
       background:var(--bg); color:var(--ink); border-radius:8px; }
     .results { display:grid; gap:3px; }
-    .result { background:none; border:0; border-radius:7px; text-align:left; padding:7px 8px; }
-    .result:hover,.result:focus-visible { background:var(--wash); }
-    .result span { display:block; }
+    .result,.task,.panel-link { background:none; border:0; border-radius:7px; text-align:left; padding:7px 8px; }
+    .result:hover,.result:focus-visible,.task:hover,.task:focus-visible,.panel-link:hover,.panel-link:focus-visible { background:var(--wash); }
+    .result span,.task span { display:block; }
+    .tasks { display:grid; gap:4px; margin:8px 0; }
+    .tasks .task { border:1px solid var(--line); }
+    .hint-action,.copy-download { margin-top:8px; }
     .target { all:initial; position:fixed; z-index:2147482999; pointer-events:none;
       border:2px solid #4d8aff; border-radius:6px; box-shadow:0 0 0 2px #4d8aff26; }
   `;
@@ -139,21 +143,45 @@
   panel.hidden = true;
   panel.setAttribute("aria-label", "GitHub 中文引导");
   const heading = create("div", "header");
-  const disable = makeButton("small", "关闭辅助", disableGuide);
-  heading.append(create("h2", "", "GitHub 中文引导"), disable);
+  const modeButton = makeButton("small", "", () => setAutomaticHints(!automaticHints));
+  modeButton.classList.add("mode");
+  heading.append(create("h2", "", "GitHub 中文引导"), modeButton);
   const help = create("p", "help", "把鼠标移到 GitHub 的按钮或菜单项上，就地看中文解释。");
   const search = create("input", "search");
   search.type = "search";
   search.placeholder = "搜索本页功能，如「项目说明」";
   search.setAttribute("aria-label", "搜索本页已识别的功能");
   const results = create("div", "results");
-  const findProject = makeButton("small", "带我找项目", guideProject);
+  const findProject = makeButton("small", "带我找项目", () => guideProject());
   findProject.style.marginTop = "9px";
   const download = makeButton("small", "带我找下载", guideDownload);
   download.style.marginTop = "9px";
   const message = create("p", "message");
   message.setAttribute("role", "status");
-  panel.append(heading, help, search, message, results, download, findProject);
+  const panelMain = create("div", "panel-main");
+  const reopenIntro = makeButton("panel-link", "新手引导", () => showIntro(true));
+  panelMain.append(help, search, message, results, download, findProject, reopenIntro);
+  const intro = create("section", "onboarding");
+  intro.hidden = true;
+  intro.setAttribute("aria-label", "首次使用");
+  intro.append(create("p", "help", "选一件你现在想做的事。"));
+  const tasks = create("div", "tasks");
+  for (const [task, title, description] of [
+    ["find", "找项目", "用项目名或关键词搜仓库。"],
+    ["understand", "认识仓库", "找到项目说明，了解用途和用法。"],
+    ["download", "下载软件", "找发布版本，了解附件适用的系统。"]
+  ]) {
+    const button = makeButton("task", "", () => startTask(task));
+    button.append(create("span", "", title), create("span", "english", description));
+    tasks.append(button);
+  }
+  const skipIntro = makeButton("panel-link", "跳过", () => {
+    finishIntro();
+    setPanel(false);
+    launch.focus();
+  });
+  intro.append(tasks, skipIntro);
+  panel.append(heading, panelMain, intro);
   const launch = makeButton("launch", "中文引导", togglePanel);
   launch.setAttribute("aria-controls", panel.id);
   launch.setAttribute("aria-expanded", "false");
@@ -176,6 +204,20 @@
   const hintDetails = create("details");
   const hintDetail = create("p");
   hintDetails.append(create("summary", "", "操作细节"), hintDetail);
+  const downloadHelp = create("details", "download-help");
+  const copyLink = makeButton("small copy-download", "复制原下载链接", copyDownloadLink);
+  const copyStatus = create("p", "message");
+  copyStatus.setAttribute("role", "status");
+  downloadHelp.append(create("summary", "", "下载慢或失败？"),
+    create("p", "", "先打开浏览器的下载记录。若显示失败，可以重试。你也可以复制附件的 GitHub 原链接，交给自己常用的下载工具。"),
+    copyLink, copyStatus);
+  const hintAction = makeButton("small hint-action", "回到仓库看项目说明", () => {
+    const repoPath = repositoryPath();
+    if (!repoPath) return;
+    writePreference("session", pendingTask, "understand:" + repoPath);
+    location.assign(repoPath);
+  });
+  hintAction.hidden = true;
   const projectForm = create("form", "project-form");
   projectForm.hidden = true;
   const projectInput = create("input", "search");
@@ -186,15 +228,20 @@
   const submitProject = create("button", "small", "搜仓库");
   submitProject.type = "submit";
   projectForm.append(projectInput, submitProject);
-  hint.append(hintHeading, hintSummary, hintDetails, projectForm);
-  const projectShortcut = makeButton("project-shortcut", "带我找项目", guideProject);
+  hint.append(hintHeading, hintSummary, hintDetails, downloadHelp, hintAction, projectForm);
+  const projectShortcut = makeButton("project-shortcut", "带我找项目", () => guideProject());
   projectShortcut.hidden = true;
   root.append(style, targetOutline, projectShortcut, hint, dock);
   host.lang = "zh-CN";
 
   const disabledPreference = "github-chinese-guide:disabled";
   const pendingProject = "github-chinese-guide:project-search";
-  let enabled = sessionStorage.getItem(disabledPreference) !== "true";
+  const introSeen = "github-chinese-guide:intro-seen";
+  const pendingSearchTask = "github-chinese-guide:search-task";
+  const pendingTask = "github-chinese-guide:repository-task";
+  let firstRun = !readPreference("local", introSeen);
+  let projectTask = "find";
+  let automaticHints = readPreference("session", disabledPreference) !== "true";
   let current = null;
   let hovered = null;
   let pinned = false;
@@ -209,6 +256,19 @@
   let globalSearch = null;
   let labeled = new Set();
   const pendingDownload = "github-chinese-guide:download-destination";
+
+  function readPreference(scope, key) {
+    try { return window[scope + "Storage"].getItem(key); }
+    catch { return null; }
+  }
+
+  function writePreference(scope, key, value) {
+    try {
+      const storage = window[scope + "Storage"];
+      if (value === null) storage.removeItem(key);
+      else storage.setItem(key, value);
+    } catch { /* The guide also works when storage is unavailable. */ }
+  }
 
   function normalize(value) {
     return value.trim().toLowerCase().replace(/\s+/g, " ")
@@ -256,6 +316,10 @@
     return main && document.querySelector(`${repositoryNavigation}, #code-tab`) ? main : null;
   }
 
+  function repositoryPath() {
+    return repoMain() ? location.pathname.split("/").slice(0, 3).join("/") : "";
+  }
+
   function profileNav() {
     if (!/^\/[^/]+\/?$/.test(location.pathname)) return null;
     return [...document.querySelectorAll(profileNavigation)].find((nav) =>
@@ -297,7 +361,8 @@
         const device = navigator.userAgentData?.platform || navigator.platform;
         const system = /windows|win32/i.test(device) ? "Windows" : /mac/i.test(device) ? "macOS"
           : /^linux/i.test(device) && !/android/i.test(navigator.userAgent) ? "Linux" : "";
-        return { element, label: filename, term: githubGuideReleaseFile(filename, system) };
+        const term = githubGuideReleaseFile(filename, system);
+        return { element, label: filename, term, downloadUrl: term.isPackageOrArchive ? element.origin + element.pathname : "" };
       }
       if (element.pathname.startsWith(repoPath + "/archive/") && /^source code/i.test(element.textContent.trim())) {
         return discoveryTerm(element, "Source code");
@@ -635,29 +700,67 @@
   }
 
   function setPanel(open) {
+    if (!open && !intro.hidden) finishIntro();
     panel.hidden = !open;
     launch.setAttribute("aria-expanded", String(open));
-    if (open) (search.hidden ? findProject : search).focus();
+    if (open) (search.hidden ? (findProject.hidden ? reopenIntro : findProject) : search).focus();
+    else {
+      if (projectForm.parentElement === panelMain) projectForm.hidden = true;
+      if (onReleasesPage()) writePreference("session", pendingDownload, null);
+    }
+  }
+
+  function showIntro(focus = false) {
+    if (!projectForm.hidden) projectForm.hidden = true;
+    dismissHint();
+    intro.hidden = false;
+    panelMain.hidden = true;
+    panel.hidden = false;
+    launch.setAttribute("aria-expanded", "true");
+    if (focus) tasks.querySelector("button").focus();
+  }
+
+  function finishIntro() {
+    firstRun = false;
+    writePreference("local", introSeen, "true");
+    intro.hidden = true;
+    panelMain.hidden = false;
+  }
+
+  function startTask(task) {
+    finishIntro();
+    if (task !== "find" && repoMain()) {
+      setPanel(true);
+      if (task === "download") guideDownload();
+      else guideRepository();
+      return;
+    }
+    guideProject(task);
   }
 
   function togglePanel() {
-    setEnabled(true);
     setPanel(panel.hidden);
   }
 
-  function setEnabled(value) {
-    enabled = value;
-    sessionStorage.setItem(disabledPreference, String(!value));
-    launch.dataset.enabled = String(value);
+  function setAutomaticHints(value) {
+    automaticHints = value;
+    writePreference("session", disabledPreference, String(!value));
+    if (!value) dismissHint();
+    renderMode();
     updateLabels(pageKind());
     positionProjectShortcut();
   }
 
-  function disableGuide() {
-    setEnabled(false);
-    setPanel(false);
-    dismissHint();
-    launch.focus();
+  function renderMode() {
+    launch.dataset.enabled = String(automaticHints);
+    launch.textContent = automaticHints ? "中文引导" : "中文引导 · 手动";
+    modeButton.textContent = automaticHints ? "仅手动查询" : "恢复自动提示";
+    help.textContent = automaticHints
+      ? (search.hidden ? "在搜索入口输入项目名或用途。鼠标停在搜索和筛选选项上可以看中文说明。"
+        : "把鼠标停在 GitHub 的按钮或菜单项上，就地看中文解释。")
+      : (search.hidden ? "此标签页的自动提示已暂停。仍可使用新手引导和「带我找项目」。"
+        : onReleasesPage() ? "此标签页的自动提示已暂停。展开 Assets 后可输入附件名查看说明。"
+          : "此标签页的自动提示已暂停。仍可搜索并定位功能。");
   }
 
   function rendered(element) {
@@ -667,7 +770,7 @@
 
   function updateLabels(kind) {
     const next = new Set();
-    if (enabled && (kind === "home" || kind === "search")) {
+    if (automaticHints && (kind === "home" || kind === "search")) {
       const candidates = globalSearch ? [globalSearch] : [];
       if (kind === "search") {
         candidates.push(...document.querySelectorAll("#search-filters-title, a[href^='/search'], a[href^='https://github.com/search'], main button"));
@@ -695,23 +798,46 @@
 
   function positionProjectShortcut() {
     const rect = globalSearch?.getBoundingClientRect();
-    projectShortcut.hidden = !enabled || pageKind() !== "home" || !rect ||
+    projectShortcut.hidden = !automaticHints || pageKind() !== "home" || !rect ||
       innerWidth < 640 || rect.bottom < 0 || rect.bottom > innerHeight;
     if (projectShortcut.hidden) return;
     projectShortcut.style.left = `${Math.max(10, Math.min(rect.left, innerWidth - projectShortcut.offsetWidth - 10))}px`;
     projectShortcut.style.top = `${rect.bottom + 5}px`;
   }
 
-  function guideProject() {
-    if (!globalSearch) return;
+  function guideProject(task = "find") {
+    projectTask = task;
+    const instructions = task === "understand" ? "先搜一个项目，打开仓库后会带你看项目说明。"
+      : task === "download" ? "先搜一个项目，打开仓库后会帮你找发布版本。"
+      : "知道项目名就直接输入。只知道用途，可以试试英文关键词。";
+    if (!globalSearch || !rendered(globalSearch)) {
+      dismissHint();
+      setPanel(true);
+      panelMain.append(projectForm);
+      message.textContent = instructions;
+      projectForm.hidden = false;
+      projectInput.focus();
+      return;
+    }
     setPanel(false);
     globalSearch.scrollIntoView({ block: "nearest" });
     const result = discoveryTerm(globalSearch, "Search");
     showHint({ ...result, term: { ...result.term, english: "", chinese: "带我找项目",
-      summary: "知道项目名就直接输入。只知道用途，可以试试英文关键词。", detail: "" } }, true);
+      summary: instructions, detail: "" } }, true);
+    hint.append(projectForm);
     projectForm.hidden = false;
     positionHint();
     projectInput.focus({ preventScroll: true });
+  }
+
+  function guideRepository() {
+    const main = repoMain();
+    const target = main && readme(main);
+    if (target && rendered(target.element)) locate(target);
+    else if (repositoryPath() && location.pathname.replace(/\/$/, "") !== repositoryPath()) {
+      writePreference("session", pendingTask, "understand:" + repositoryPath());
+      location.assign(repositoryPath());
+    } else message.textContent = "当前仓库没有找到 README。可先看仓库右侧的 About，了解项目用途和相关链接。";
   }
 
   function searchPage() {
@@ -792,29 +918,52 @@
   }
 
   function onReleasesPage() {
-    return /^\/[^/]+\/[^/]+\/releases(?:\/?$|\/tag\/|\/latest\/?$)/.test(location.pathname);
+    return /^\/[^/]+\/[^/]+\/releases(?:\/?$|\/tag\/[^/]+\/?$|\/latest\/?$)/.test(location.pathname);
   }
 
   function guideDownload() {
     const main = repoMain();
     if (!main) return;
+    const repoPath = repositoryPath();
     if (onReleasesPage()) {
-      const target = [...main.querySelectorAll(controls)].filter(rendered).map(match)
-        .find((item) => item?.term.english === "Assets");
-      if (target) locate(target);
-      else message.textContent = "打开想查看的版本，展开 Assets，按作者说明选择下载文件。";
-      return;
+      const assets = [...main.querySelectorAll("summary,button,[role='button']")].find(element =>
+        rendered(element) && !element.closest(authoredContent) &&
+        /^Assets(?:\s*\(?[\d,.]+\)?)?$/i.test(element.innerText.trim()));
+      if (assets) locate(discoveryTerm(assets, "Assets"));
+      else {
+        const empty = [...main.querySelectorAll("h1,h2,h3,[role='heading']")].find(element =>
+          rendered(element) && !element.closest(authoredContent) &&
+          /^(?:There (?:aren['’]t|are not) any releases(?: here)?|No releases(?: published| found)?)\.?$/i.test(element.textContent.trim()));
+        if (empty) {
+          locate({ element: empty, term: { english: "", chinese: "这里没有发布版本",
+            summary: "可以回仓库首页，查看 README 里的安装说明或项目官网。" } });
+          hintAction.hidden = false;
+          positionHint();
+        } else {
+          message.textContent = "发布附件还没显示。可以展开所需版本的 Assets，或稍后再点「带我找下载」。";
+          return false;
+        }
+      }
+      return true;
     }
     const releases = [...main.querySelectorAll("a[href]")].find((link) =>
-      link.origin === location.origin && link.pathname === location.pathname.replace(/\/$/, "") + "/releases" && rendered(link));
-    if (releases) {
+      link.origin === location.origin && link.pathname === repoPath + "/releases" &&
+      rendered(link) && !link.closest(authoredContent));
+    const releaseSection = releases?.closest("section");
+    const noReleases = releaseSection && [...releaseSection.querySelectorAll("p,span,div")].some(element =>
+      !element.children.length && rendered(element) && /^No releases published\.?$/i.test(element.textContent.trim()));
+    if (releases && !noReleases) {
       releaseTarget = releases;
       locate(discoveryTerm(releases, "Releases"));
       return;
     }
     const readmeAnchor = readme(main);
-    if (readmeAnchor && rendered(readmeAnchor.element)) locate(readmeAnchor);
-    else message.textContent = "当前页面没有找到发布入口。可以回到仓库首页，查看作者的安装说明。";
+    if (readmeAnchor && rendered(readmeAnchor.element)) {
+      locate({ ...readmeAnchor, summary: "当前页面没有可用的发布入口。请查看 README 里的安装说明或项目官网。" });
+    } else if (location.pathname.replace(/\/$/, "") !== repoPath) {
+      writePreference("session", pendingTask, "download:" + repoPath);
+      location.assign(repoPath);
+    } else message.textContent = "当前页面没有找到发布版本或 README。可以查看仓库右侧的 About，寻找项目官网。";
   }
 
   function showHint(result, keepOpen = false) {
@@ -822,6 +971,7 @@
     current = result;
     pinned = keepOpen;
     projectForm.hidden = true;
+    hintAction.hidden = true;
     hintTitle.textContent = [result.term.english, result.term.chinese].filter(Boolean).join(" · ");
     hintSummary.textContent = result.summary ?? result.term.summary;
     if (result.term.architectures?.length && navigator.userAgentData?.getHighEntropyValues) {
@@ -835,7 +985,7 @@
       browserArchitecture.then(arch => {
         if (!arch || current !== result) return;
         const verdict = result.term.architectures.includes(arch)
-          ? "文件名标明的系统和架构与你的浏览器报告一致。"
+          ? "浏览器报告的架构与文件名标记一致。请再核对作者的兼容说明。"
           : "浏览器报告的架构为 " + arch + "，请核对电脑的系统类型。";
         hintSummary.textContent = verdict + result.term.summary;
         positionHint();
@@ -844,8 +994,26 @@
     hintDetail.textContent = result.term.detail;
     hintDetails.hidden = !result.term.detail;
     hintDetails.open = false;
+    downloadHelp.hidden = !result.downloadUrl;
+    downloadHelp.open = false;
+    copyStatus.textContent = "";
     hint.hidden = false;
     if (activeSettingsDialog && !hint.matches(":popover-open")) hint.showPopover();
+    positionHint();
+  }
+
+  async function copyDownloadLink() {
+    const result = current;
+    if (!result?.downloadUrl || !rendered(result.element)) return;
+    let status;
+    try {
+      await navigator.clipboard.writeText(result.downloadUrl);
+      status = "已复制 GitHub 原下载链接。";
+    } catch {
+      status = "复制失败。可以右键点击附件，选择「复制链接地址」。";
+    }
+    if (current !== result) return;
+    copyStatus.textContent = status;
     positionHint();
   }
 
@@ -880,33 +1048,67 @@
       return;
     }
     const rect = current.element.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > innerHeight) {
+    const viewport = window.visualViewport;
+    const gap = 9;
+    const leftEdge = (viewport?.offsetLeft ?? 0) + gap;
+    const topEdge = (viewport?.offsetTop ?? 0) + gap;
+    const rightEdge = leftEdge + (viewport?.width ?? innerWidth) - gap * 2;
+    const bottomEdge = topEdge + (viewport?.height ?? innerHeight) - gap * 2;
+    if (rect.bottom < topEdge - gap || rect.top > bottomEdge + gap ||
+        rect.right < leftEdge - gap || rect.left > rightEdge + gap) {
       hint.hidden = true;
       targetOutline.hidden = true;
       return;
     }
     hint.hidden = false;
     targetOutline.hidden = Boolean(activeSettingsDialog);
-    const gap = 9;
+    hint.style.maxWidth = `${Math.max(0, rightEdge - leftEdge)}px`;
     const width = hint.offsetWidth;
-    const height = hint.offsetHeight;
+    const height = hint.scrollHeight + 2;
     const nearbyMenu = current.element.closest(menus);
     const searchFilters = location.pathname === "/search"
       ? current.element.closest("[data-component='PageLayout.Pane']") : null;
     const settingsSidebar = current.element.closest(settingsNavigation);
     const side = (nearbyMenu ?? searchFilters ?? settingsSidebar)?.getBoundingClientRect();
-    let left = Math.max(gap, Math.min(rect.left, innerWidth - width - gap));
-    let top = rect.bottom + gap;
-    if (side && side.left - width - gap > gap) {
-      left = side.left - width - gap;
-      top = rect.top;
-    } else if (side && side.right + width + gap < innerWidth - gap) {
-      left = side.right + gap;
-      top = rect.top;
-    } else if (top + height > innerHeight - gap) {
-      top = rect.top - height - gap;
+    const available = Math.max(0, bottomEdge - topEdge);
+    let left = rect.left;
+    let top = rect.top;
+    let maxHeight = available;
+    if (side && side.left - width - gap >= leftEdge) left = side.left - width - gap;
+    else if (side && side.right + width + gap <= rightEdge) left = side.right + gap;
+    else {
+      // Keep the whole menu clear if it fits, then leave room around the focused control.
+      const boundary = side ?? rect;
+      const required = Math.min(height, available);
+      const belowBoundary = bottomEdge - boundary.bottom - gap;
+      const aboveBoundary = boundary.top - gap - topEdge;
+      const below = bottomEdge - rect.bottom - gap;
+      const above = rect.top - gap - topEdge;
+      if (belowBoundary >= required) top = boundary.bottom + gap;
+      else if (aboveBoundary >= required) top = boundary.top - gap - required;
+      else if (side && Math.max(belowBoundary, aboveBoundary) >= 90) {
+        maxHeight = Math.max(belowBoundary, aboveBoundary);
+        top = belowBoundary >= aboveBoundary ? boundary.bottom + gap : boundary.top - gap - maxHeight;
+      }
+      else if (below >= above) {
+        top = rect.bottom + gap;
+        maxHeight = below;
+      } else {
+        maxHeight = above;
+        top = rect.top - gap - Math.min(height, above);
+      }
     }
-    Object.assign(hint.style, { left: `${left}px`, top: `${Math.max(gap, Math.min(top, innerHeight - height - gap))}px` });
+    maxHeight = Math.min(available, Math.max(0, maxHeight));
+    if (maxHeight < 45) {
+      hint.hidden = true;
+      targetOutline.hidden = true;
+      return;
+    }
+    Object.assign(hint.style, {
+      left: `${Math.max(leftEdge, Math.min(left, rightEdge - width))}px`,
+      top: `${Math.max(topEdge, Math.min(top, bottomEdge - Math.min(height, maxHeight)))}px`,
+      maxHeight: `${maxHeight}px`
+    });
     Object.assign(targetOutline.style, {
       left: `${rect.left - 2}px`, top: `${rect.top - 2}px`,
       width: `${rect.width + 4}px`, height: `${rect.height + 4}px`
@@ -915,7 +1117,7 @@
 
   function queueHint(result, keyboard = false) {
     if (!projectForm.hidden && !hint.hidden) return;
-    if (result?.element === hovered?.element) return;
+    if (!keyboard && result?.element === hovered?.element) return;
     hovered = result;
     clearTimeout(hoverTimer);
     clearTimeout(hideTimer);
@@ -924,7 +1126,9 @@
       if (!pinned) hideTimer = setTimeout(dismissHint, 220);
       return;
     }
-    hoverTimer = setTimeout(() => showHint(result), keyboard ? 100 : 360);
+    hoverTimer = setTimeout(() => {
+      if (automaticHints && hovered === result && rendered(result.element)) showHint(result);
+    }, keyboard ? 100 : 360);
   }
 
   function syncSettingsDialog() {
@@ -956,26 +1160,40 @@
       : kind === "profile" ? "搜索本页功能，如「仓库」" : "搜索本页功能，如「项目说明」";
     results.hidden = search.hidden;
     download.hidden = kind !== "repository";
-    findProject.hidden = searchOnPage || !globalSearch;
+    findProject.hidden = searchOnPage || (!globalSearch && !["home", "search"].includes(kind));
     const nextView = `${kind}:${location.pathname}${location.search}`;
     if (currentView !== nextView) {
       dismissHint();
+      releaseTarget = null;
       currentView = nextView;
-      help.textContent = searchOnPage ? "把鼠标移到 GitHub 的按钮或菜单项上，就地看中文解释。"
-        : "在搜索入口输入项目名或用途。把鼠标停在搜索和筛选选项上，可以看中文说明。";
-      if (kind === "repository" && sessionStorage.getItem(pendingDownload) === location.pathname) {
-        sessionStorage.removeItem(pendingDownload);
-        setEnabled(true);
+      renderMode();
+      if (kind === "repository" && readPreference("session", pendingDownload) === location.pathname) {
         setPanel(true);
-        guideDownload();
+      }
+    }
+    if (kind === "repository" && !panel.hidden &&
+        readPreference("session", pendingDownload) === location.pathname && guideDownload()) {
+      writePreference("session", pendingDownload, null);
+    }
+    const introPage = ["home", "search", "repository"].includes(kind);
+    reopenIntro.hidden = !introPage;
+    if (automaticHints && firstRun && introPage && !activeSettingsDialog && !current && intro.hidden) showIntro();
+    if (kind === "repository") {
+      const destination = location.pathname.replace(/\/$/, "");
+      const task = readPreference("session", pendingTask);
+      if (task === "understand:" + destination || task === "download:" + destination) {
+        writePreference("session", pendingTask, null);
+        setPanel(true);
+        if (task.startsWith("download:")) guideDownload();
+        else guideRepository();
       }
     }
     updateLabels(kind);
     positionProjectShortcut();
     if (pendingZip && pendingZip.view === currentView && rendered(pendingZip.opener)) {
-      const zip = [...document.querySelectorAll("#download-zip,a[href*='/archive/']," +
-        "[role='dialog'] a,[role='menu'] a,[role='menuitem']")].find(node =>
-        rendered(node) && !node.closest(authoredContent) && (node.id === "download-zip" || /^Download ZIP$/i.test(node.innerText.trim())));
+      const zip = [...document.querySelectorAll("a[href*='/archive/'], a#download-zip")].find(node =>
+        node.origin === location.origin && node.pathname.startsWith(repositoryPath() + "/archive/") &&
+        rendered(node) && !node.closest(authoredContent) && /^Download ZIP$/i.test(node.innerText.trim()));
       if (zip) {
         pendingZip = null;
         zip.scrollIntoView({ block: "nearest" });
@@ -986,12 +1204,19 @@
         });
       } else if (pendingZip.opener.getAttribute("aria-expanded") === "false") pendingZip = null;
     }
-    if (kind === "search" && sessionStorage.getItem(pendingProject) === location.search) {
+    if (kind === "search" && readPreference("session", pendingProject) === location.search) {
       const filter = [...document.querySelectorAll("a[href]")].find((element) =>
         element.pathname === "/search" && new URL(element.href).searchParams.get("type") === "repositories" && rendered(element));
       if (filter) {
-        sessionStorage.removeItem(pendingProject);
-        showHint(discoveryTerm(filter, "Repositories", "search"), true);
+        writePreference("session", pendingProject, null);
+        const result = discoveryTerm(filter, "Repositories", "search");
+        const task = readPreference("session", pendingSearchTask);
+        if (task?.endsWith(location.search)) {
+          result.summary = task.startsWith("download:")
+            ? "点击项目名称。进入仓库后，引导会帮你找发布版本。"
+            : "点击项目名称。进入仓库后，引导会带你看 README 项目说明。";
+        }
+        showHint(result, true);
       }
     }
     positionHint();
@@ -1013,22 +1238,37 @@
     const destination = new URL("/search", location.origin);
     destination.searchParams.set("q", query);
     destination.searchParams.set("type", "repositories");
-    sessionStorage.setItem(pendingProject, destination.search);
+    writePreference("session", pendingProject, destination.search);
+    writePreference("session", pendingSearchTask, projectTask === "find" ? null : projectTask + ":" + destination.search);
     location.assign(destination);
   });
   document.addEventListener("click", (event) => {
-    if (enabled && releaseTarget?.contains(event.target) &&
-      !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      sessionStorage.setItem(pendingDownload, releaseTarget.pathname);
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    if (releaseTarget && link && link.origin === location.origin && link.pathname === releaseTarget.pathname &&
+        !link.closest(authoredContent)) {
+      writePreference("session", pendingDownload, releaseTarget.pathname);
+    }
+    if (location.pathname === "/search") {
+      const task = readPreference("session", pendingSearchTask);
+      if (task?.endsWith(location.search) && link?.closest("main") && link.origin === location.origin &&
+          new URLSearchParams(location.search).get("type") === "repositories" &&
+          /^\/[^/]+\/[^/]+\/?$/.test(link.pathname) && !link.closest(authoredContent)) {
+        writePreference("session", pendingTask, task.split(":")[0] + ":" + link.pathname.replace(/\/$/, ""));
+        writePreference("session", pendingSearchTask, null);
+      }
     }
   }, true);
   document.addEventListener("pointerover", (event) => {
-    if (enabled && event.target !== host && event.pointerType !== "touch") queueHint(candidatesUnder(event.target));
+    if (automaticHints && event.target !== host && event.pointerType !== "touch") queueHint(candidatesUnder(event.target));
   });
   document.addEventListener("focusin", (event) => {
-    if (enabled && event.target !== host) queueHint(candidatesUnder(event.target), true);
+    if (automaticHints && event.target !== host) queueHint(candidatesUnder(event.target), true);
   });
-  hint.addEventListener("pointerenter", () => clearTimeout(hideTimer));
+  hint.addEventListener("pointerenter", () => {
+    clearTimeout(hoverTimer);
+    clearTimeout(hideTimer);
+  });
   hint.addEventListener("pointerleave", () => {
     if (!pinned) {
       hovered = null;
@@ -1040,6 +1280,7 @@
     clearTimeout(hideTimer);
   });
   hintDetails.addEventListener("toggle", positionHint);
+  downloadHelp.addEventListener("toggle", positionHint);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && current) dismissHint(event.target === host);
     else if (event.key === "Escape" && !panel.hidden && event.target === host) {
@@ -1052,10 +1293,14 @@
     positionProjectShortcut();
   }, { passive: true, capture: true });
   window.addEventListener("resize", scheduleRefresh);
+  window.visualViewport?.addEventListener("resize", positionHint);
+  window.visualViewport?.addEventListener("scroll", positionHint);
+  window.addEventListener("popstate", scheduleRefresh);
+  document.addEventListener("turbo:load", scheduleRefresh);
+  document.addEventListener("turbo:render", scheduleRefresh);
   new MutationObserver(scheduleRefresh).observe(document.documentElement, {
     childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "open", "aria-hidden", "aria-expanded"]
   });
   document.documentElement.append(host);
-  launch.dataset.enabled = String(enabled);
   refresh();
 })();
