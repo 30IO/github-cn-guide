@@ -79,7 +79,14 @@
   const controls = `button,a,summary,input[type='search'],input[aria-label^='Find a repository'],.h-card input[type='submit'],[role='button'],[role='menuitem'],[role='menuitemradio'],[role='tab'],h2,h3,${contributionLegend},${settingsContent} :is(${settingsControls}),[role='menuitemcheckbox']`;
   const repositoryNavigation = "nav[aria-label='Repository'], nav[aria-label='Repository navigation'], #repository-container-header";
   const profileNavigation = "nav[aria-label='User'], nav[aria-label='User profile']";
+  const organizationNavigation = "nav[aria-label='Organization']";
+  const organizationRepositorySidebar = "aside[aria-label='Repository filters']";
+  const organizationControls = "main h4, main span.Label, main input#repos-list-filter-input, main input[type='submit'][aria-label]";
+  const organizationFilters = new Map([["type-options", "Type"], ["language-options", "Language"], ["sort-options", "Sort"]]);
+  const organizationRepoLinks = new Map([["stargazers", "Stars"], ["forks", "Forks"], ["issues", "Issues"], ["pulls", "Pull requests"]]);
   const globalHeader = "header[aria-label='Global navigation menu']";
+  const createMenuLabel = /^Create new(?:\.{3}|…)?$/i;
+  const copilotMenuTrigger = ":is(button,[role='button']):is([aria-label='Open Copilot…' i],[aria-label='Open Copilot...' i],[aria-label='Open Copilot' i])";
   const siteFooter = "footer:not(main footer), [role='contentinfo']:not(main [role='contentinfo'])";
   const profileHeadings = ".js-pinned-items-reorder-container > h2, #js-contribution-activity > h2";
   const authoredContent = ".markdown-body, [data-testid='readme'], [itemprop~='description'], [itemprop~='name'], .p-name, .p-nickname";
@@ -103,7 +110,8 @@
   ]);
   const globalHeaderLinks = new Map([
     ["/issues", "All issues"], ["/pulls", "All pull requests"],
-    ["/repos", "All repositories"], ["/notifications", "Notifications"]
+    ["/repos", "All repositories"], ["/notifications", "Notifications"],
+    ["/copilot", "Chat with Copilot"]
   ]);
   const accountNavigationLinks = new Map([
     ["/settings/organizations", "Organizations"], ["/settings/enterprises", "Enterprises"],
@@ -326,6 +334,12 @@
       nav.querySelector("a[href*='?tab=repositories']")) ?? null;
   }
 
+  function organizationNav() {
+    if (!/^\/(?:[^/]+|orgs\/[^/]+\/(?:repositories|projects|packages|people|followers))\/?$/i.test(location.pathname)) return null;
+    const nav = document.querySelector(organizationNavigation);
+    return nav?.querySelector("a[href^='/orgs/'][href$='/repositories']") ? nav : null;
+  }
+
   function pageKind() {
     if (location.pathname === "/search") return "search";
     if (["/", "/dashboard", "/dashboard/"].includes(location.pathname)) return "home";
@@ -333,14 +347,24 @@
     if (document.querySelector(settingsNavigation) ||
         (settingsTermGroups().length && document.querySelector(settingsContent))) return "settings";
     if (repoMain()) return "repository";
+    if (organizationNav()) return "organization";
     return profileNav() ? "profile" : "";
   }
 
   function match(element) {
     if (!(element instanceof HTMLElement) || element.closest(authoredContent)) return null;
-    if (element instanceof HTMLAnchorElement && element.origin === location.origin && element.closest(globalHeader)) {
-      const name = globalHeaderLinks.get(element.pathname);
-      if (name) return discoveryTerm(element, name, "global-navigation");
+    if (element.closest(globalHeader)) {
+      if (element.matches("button,[role='button']") && createMenuLabel.test(ariaLabelText(element))) {
+        return discoveryTerm(element, "Create new…", "global-create");
+      }
+      if (element.matches(copilotMenuTrigger)) return discoveryTerm(element, "Open Copilot…", "copilot-header");
+      if (element.matches(":is(a,button,[role='button'])[aria-label='Chat with Copilot' i]")) {
+        return discoveryTerm(element, "Chat with Copilot", "global-navigation");
+      }
+      if (element instanceof HTMLAnchorElement && element.origin === location.origin) {
+        const name = globalHeaderLinks.get(element.pathname);
+        if (name) return discoveryTerm(element, name, "global-navigation");
+      }
     }
     const subscription = matchWatchOption(element);
     if (subscription) return subscription;
@@ -387,6 +411,8 @@
     const settingsGroups = settingsTermGroups();
     if (settingsGroups.length) return matchSettingsContent(element, settingsGroups);
     if (document.querySelector(settingsNavigation)) return null;
+    const organization = organizationNav();
+    if (organization) return matchOrganization(element, organization);
     const profile = profileNav();
     if (profile) {
       const section = profileSections.find(([selector]) => element.matches(selector));
@@ -444,33 +470,105 @@
     return null;
   }
 
+  function matchOrganization(element, navigation) {
+    const label = ariaLabelText(element) || element.innerText.trim() || element.getAttribute("placeholder") || "";
+    if (navigation.contains(element)) return termByLabel(element, label, "organization-navigation");
+    if (element.closest(organizationRepositorySidebar)) {
+      if (element instanceof HTMLAnchorElement && element.closest("nav[aria-label='Repository views']") &&
+          element.origin === location.origin && element.pathname === location.pathname) {
+        return termByLabel(element, label, "organization-sidebar") ?? termByLabel(element, label, "organization-type");
+      }
+      if (element.matches("button,[role='button']")) return termByLabel(element, label, "organization-sidebar");
+    }
+
+    const option = element.matches("[role='menuitemradio']");
+    if (option && /^Sort by\b/i.test(ariaLabelText(element.closest("[role='menu']"))) &&
+        /\/repositories\/?$/.test(location.pathname)) {
+      return termByLabel(element, label, "organization-sort");
+    }
+    if (!element.closest("main")) return null;
+
+    const filter = element.closest("details");
+    const filterName = organizationFilters.get(filter?.id);
+    if (filterName && element.closest("#org-profile-repositories")) {
+      if (element.matches("summary")) return discoveryTerm(element, filterName, "profile");
+      if (option) {
+        if (filterName === "Language") return normalize(label) === "all" ? discoveryTerm(element, "All languages", "organization") : null;
+        return termByLabel(element, label, filterName === "Sort" ? "organization-sort" : "organization-type");
+      }
+    }
+
+    if (element.matches(".js-pinned-items-reorder-container > h2")) {
+      return discoveryTerm(element, "Pinned", "organization");
+    }
+    if (element.matches("h2,h3,h4,span.Label,summary.Label")) return termByLabel(element, label, "organization");
+    if (element.matches("input#your-repos-filter,input#repos-list-filter-input")) {
+      return discoveryTerm(element, "Search repositories", "organization");
+    }
+    if (element.matches("button,input[type='submit']")) {
+      if (/^Sort by\s/i.test(label)) return discoveryTerm(element, "Sort", "profile");
+      const follow = /^(Unfollow|Follow)\s+(\S+)$/i.exec(label);
+      if (follow && follow[2].toLowerCase() === location.pathname.split("/")[1]?.toLowerCase()) {
+        return discoveryTerm(element, follow[1].toLowerCase() === "follow" ? "Follow" : "Unfollow", "organization");
+      }
+      return termByLabel(element, label, "organization");
+    }
+    if (element instanceof HTMLAnchorElement && element.origin === location.origin) {
+      const path = location.pathname.split("/");
+      const owner = (path[1] === "orgs" ? path[2] : path[1]).toLowerCase();
+      const [, first, second, third, extra] = element.pathname.split("/");
+      if (first === "orgs" && second?.toLowerCase() === owner) {
+        if (third === "followers") return discoveryTerm(element, "Followers", "organization");
+        if (third === "people" && normalize(label) === "people") return discoveryTerm(element, "People", "organization-navigation");
+        if (third === "repositories") return termByLabel(element, label, "organization");
+      }
+      const repoMetric = first?.toLowerCase() === owner && !extra && organizationRepoLinks.get(third);
+      if (repoMetric) return discoveryTerm(element, repoMetric, "organization");
+    }
+    return null;
+  }
+
   function globalMenuContext(element) {
     const drawer = element.closest("[role='dialog'], dialog[open]");
-    const drawerLabel = menuLabel(drawer);
+    const drawerLabel = ariaLabelText(drawer);
     if (drawerLabel === "Global navigation menu") return "global-navigation";
     if (drawerLabel === "User navigation") return "account-navigation";
     const menu = element.closest("[role='menu']");
-    return /^Create new(?:\.{3}|…)?$/i.test(menuLabel(menu)) ? "global-create" : "";
+    const label = ariaLabelText(menu);
+    if (createMenuLabel.test(label)) return "global-create";
+    if (menu && isCopilotMenu(menu, label)) return "copilot-header";
+    return "";
+  }
+
+  function isCopilotMenu(menu, label) {
+    if (menu.closest(globalHeader) && /^(?:Open )?Copilot(?:\.{3}|…)?$/i.test(label)) return true;
+    const labelIds = (menu.getAttribute("aria-labelledby") || "").split(/\s+/);
+    for (const trigger of document.querySelectorAll(`${globalHeader} ${copilotMenuTrigger}`)) {
+      if (trigger.id && labelIds.includes(trigger.id)) return true;
+      const overlayId = trigger.getAttribute("aria-controls") || trigger.getAttribute("popovertarget");
+      if (overlayId && document.getElementById(overlayId)?.contains(menu)) return true;
+    }
+    return false;
   }
 
   function matchWatchOption(element) {
     const menu = element.closest("[role='menu']");
     const menuTrigger = document.getElementById(menu?.getAttribute("aria-labelledby") || "");
     if (element.matches("[role='menuitemradio']") &&
-        /^(?:Watch|Unwatch):.*subscription settings/i.test(menuTrigger?.getAttribute("aria-label") || menuLabel(menu))) {
+        /^(?:Watch|Unwatch):.*subscription settings/i.test(menuTrigger?.getAttribute("aria-label") || ariaLabelText(menu))) {
       const itemTitle = document.getElementById(element.getAttribute("aria-labelledby")?.split(/\s+/)[0] || "");
       return termByLabel(element, itemTitle?.textContent || element.innerText.split("\n")[0], "watch-menu");
     }
     const dialog = element.closest(watchDialog);
-    if (!/^Subscribe to events for /i.test(menuLabel(dialog))) return null;
+    if (!/^Subscribe to events for /i.test(ariaLabelText(dialog))) return null;
     const label = element instanceof HTMLInputElement ? element.labels?.[0]?.textContent : element.textContent;
     return termByLabel(element, label || "", "watch-dialog");
   }
 
-  function menuLabel(menu) {
-    if (!menu) return "";
-    const labelId = menu.getAttribute("aria-labelledby");
-    return (menu.getAttribute("aria-label") || (labelId && document.getElementById(labelId)?.textContent) || "").trim();
+  function ariaLabelText(element) {
+    if (!element) return "";
+    const label = document.getElementById(element.getAttribute("aria-labelledby") || "");
+    return (element.getAttribute("aria-label") || label?.getAttribute("aria-label") || label?.textContent || "").trim();
   }
 
   function matchGlobalMenu(element, context) {
@@ -486,7 +584,8 @@
       if (!element.matches("button,[role='button'],[role='menuitem']")) return null;
     }
     const accessibleLabel = element.getAttribute("aria-label") || "";
-    return termByLabel(element, accessibleLabel, context) ?? termByLabel(element, element.innerText.trim(), context);
+    const label = context === "copilot-header" ? element.innerText.split("\n")[0] : element.innerText;
+    return termByLabel(element, accessibleLabel, context) ?? termByLabel(element, label.trim(), context);
   }
 
   function accountLinkName(link) {
@@ -690,8 +789,9 @@
       const subscription = matchWatchOption(watchField);
       if (subscription) return subscription;
     }
-    const element = container.closest(controls);
-    if (!element || (!pageKind() && !element.closest(`${siteFooter}, ${globalHeader}`) && !globalMenuContext(element))) return null;
+    const kind = pageKind();
+    const element = container.closest(kind === "organization" ? `${controls}, ${organizationControls}` : controls);
+    if (!element || (!kind && !element.closest(`${siteFooter}, ${globalHeader}`) && !globalMenuContext(element))) return null;
     const result = match(element);
     if (result) return result;
     const main = repoMain();
@@ -846,15 +946,21 @@
     message.textContent = "";
     const repo = repoMain();
     const profile = profileNav();
+    const organization = organizationNav();
     const settings = document.querySelector(settingsContent);
-    const main = repo ?? settings ?? (profile && document.querySelector("main"));
+    const main = repo ?? settings ?? ((profile || organization) && document.querySelector("main"));
     const settingsMenus = document.querySelectorAll(settingsNavigation);
     if (!query || (!main && !settingsMenus.length)) return;
-    const pool = new Set(main?.querySelectorAll(controls));
+    const pool = new Set(main?.querySelectorAll(organization ? `${controls}, ${organizationControls}` : controls));
     for (const menu of settingsMenus) {
       for (const control of menu.querySelectorAll(controls)) pool.add(control);
     }
     if (profile) for (const control of profile.querySelectorAll(controls)) pool.add(control);
+    if (organization) {
+      for (const control of organization.querySelectorAll(controls)) pool.add(control);
+      const sidebar = document.querySelector(organizationRepositorySidebar);
+      for (const control of sidebar?.querySelectorAll(controls) ?? []) pool.add(control);
+    }
     for (const section of document.querySelectorAll(`${repositoryNavigation}, ${siteFooter}`)) {
       for (const control of section.querySelectorAll(controls)) pool.add(control);
     }
@@ -1068,8 +1174,8 @@
     const nearbyMenu = current.element.closest(menus);
     const searchFilters = location.pathname === "/search"
       ? current.element.closest("[data-component='PageLayout.Pane']") : null;
-    const settingsSidebar = current.element.closest(settingsNavigation);
-    const side = (nearbyMenu ?? searchFilters ?? settingsSidebar)?.getBoundingClientRect();
+    const sidebar = current.element.closest(`${settingsNavigation}, ${organizationRepositorySidebar}`);
+    const side = (nearbyMenu ?? searchFilters ?? sidebar)?.getBoundingClientRect();
     const available = Math.max(0, bottomEdge - topEdge);
     let left = rect.left;
     let top = rect.top;
@@ -1150,14 +1256,14 @@
     frame = 0;
     syncSettingsDialog();
     const kind = pageKind();
-    const searchOnPage = ["repository", "profile", "profile-settings", "settings"].includes(kind);
+    const searchOnPage = ["repository", "organization", "profile", "profile-settings", "settings"].includes(kind);
     globalSearch = [...document.querySelectorAll(searchTrigger)].find(rendered) ?? null;
     dock.hidden = !kind || Boolean(activeSettingsDialog);
     search.hidden = !searchOnPage;
     search.placeholder = kind === "profile-settings" ? "搜索本页功能，如「公开邮箱」"
       : location.pathname === "/settings/admin" ? "搜索本页功能，如「导出账号数据」"
       : kind === "settings" ? "搜索设置入口，如「通知」"
-      : kind === "profile" ? "搜索本页功能，如「仓库」" : "搜索本页功能，如「项目说明」";
+      : ["profile", "organization"].includes(kind) ? "搜索本页功能，如「仓库」" : "搜索本页功能，如「项目说明」";
     results.hidden = search.hidden;
     download.hidden = kind !== "repository";
     findProject.hidden = searchOnPage || (!globalSearch && !["home", "search"].includes(kind));

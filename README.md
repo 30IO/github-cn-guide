@@ -8,6 +8,8 @@ GitHub 首页的搜索入口和搜索结果的关键筛选项会显示简短中�
 
 鼠标停在「关注／取消关注」「关注者／正在关注」、贡献年份和贡献统计说明上时，也能查看各自的用途。
 
+在组织主页，可悬停查看顶部导航、置顶项目、仓库标记和列表筛选的用途。进入组织的 Repositories 页面后，可继续查看仓库搜索和排序的说明。右下角的「中文引导」也支持在这两类页面用中文找入口。
+
 GitHub 页脚的服务条款、隐私、安全、运行状态、社区、文档、联系支持和各项隐私设置也有悬停说明。
 
 想找项目时，点首页搜索入口旁的「带我找项目」，输入项目名或用途，例如 `screenshot`。搜索会打开 GitHub 的仓库结果，并在「Repositories · 仓库」旁解释怎么看结果。
@@ -61,5 +63,6 @@ node work/check-guide.mjs --check-first-run
 node work/check-guide.mjs --check-repository-navigation
 node work/check-guide.mjs --check-watch-menu
 node work/check-guide.mjs --check-header-shortcuts
+node work/check-guide.mjs --check-organization
 node work/check-guide.mjs --check-manual-download-offline
 ```
