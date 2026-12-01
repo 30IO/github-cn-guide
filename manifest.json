@@ -1,27 +1,27 @@
 {
-  "manifest_version": 3,
-  "name": "__MSG_extensionName__",
-  "version": "0.4.21",
-  "description": "__MSG_extensionDescription__",
-  "default_locale": "zh_CN",
-  "icons": {
-    "16": "icons/icon16.png",
-    "32": "icons/icon32.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
-  },
-  "action": {
-    "default_title": "__MSG_extensionName__",
-    "default_icon": {
+   "action": {
+      "default_icon": {
+         "16": "icons/icon16.png",
+         "32": "icons/icon32.png"
+      },
+      "default_title": "__MSG_extensionName__"
+   },
+   "content_scripts": [ {
+      "css": [ "labels.css" ],
+      "js": [ "terms.js", "settings-terms.js", "release-files.js", "guide.js" ],
+      "matches": [ "https://github.com/*" ]
+   } ],
+   "default_locale": "zh_CN",
+   "description": "__MSG_extensionDescription__",
+   "icons": {
+      "128": "icons/icon128.png",
       "16": "icons/icon16.png",
-      "32": "icons/icon32.png"
-    }
-  },
-  "content_scripts": [
-    {
-      "matches": ["https://github.com/*"],
-      "js": ["terms.js", "settings-terms.js", "release-files.js", "guide.js"],
-      "css": ["labels.css"]
-    }
-  ]
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAihRV4zeGWY3LJi7Momi64BVUe3uggkXeDrB5VYT8m+nPCyy+fEGGkObp3YpD5eW1KqNx5ay8meDXK/9mB2++nClJzsb/4nuSW2pdUj1Pqg3nOjqd7yzHuhSbXBxIAPqkcP01ii0GEy1wMie6npQlhxRAltTC241n4UpQTGK/aR2ax6xfnyfarhLqxuFGzLkhEK7QRQ/ll/W3fmNCID9x3cj+iiYiH0j0e3e5wwskNjCmusRJzYirUIjYw8xvw53C8/EyLfEcIwGtwFxkV0g0USpU8hZtDbPll1oNmViZzirXRPYVm4JtC2jU0umAqu/0ZJnAiahMClY5QhKE8HImQwIDAQAB",
+   "manifest_version": 3,
+   "name": "__MSG_extensionName__",
+   "update_url": "https://edge.microsoft.com/extensionwebstorebase/v1/crx",
+   "version": "0.4.16"
 }
