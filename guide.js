@@ -32,6 +32,12 @@
     .hint { width:min(300px,calc(100vw - 20px)); max-height:calc(100vh - 20px); overflow:auto;
       padding:12px 14px; border-inline-start:3px solid var(--accent); }
     .hint[popover] { inset:auto; margin:0; }
+    .hint.commit-message-hint { display:flex; align-items:center; gap:8px; width:max-content;
+      padding:4px 8px; border-radius:8px; white-space:nowrap; }
+    .commit-message-hint .header { display:contents; }
+    .commit-message-hint h3, .hint.commit-message-hint p { font-size:13px; }
+    .hint.commit-message-hint p { margin:0; }
+    .commit-message-hint .close { order:1; padding:2px; }
     .header { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
     h2,h3,p { margin:0; overflow-wrap:anywhere; }
     h2,h3 { font-size:15px; }
@@ -59,6 +65,10 @@
   const developerSettingsNavigation = "nav[aria-label='Developer settings']";
   const settingsNavigation = `nav[aria-label='User settings'], ${developerSettingsNavigation}`;
   const settingsContent = `:is(${settingsFrame}, main:has(${developerSettingsNavigation}))`;
+  const repositorySettingsNavigation = "main nav[aria-label='General settings']";
+  const repositorySettingsContent = "main #options_bucket";
+  const commitMessageTrigger = "summary:is([aria-labelledby~='merge-commit-message-heading'],[aria-labelledby~='squash-commit-message-heading'])";
+  const commitMessageOption = `details:has(> ${commitMessageTrigger}) [role='menuitemradio']`;
   const settingsControls = "h1,h2,h3,h4,[role='heading'],th,legend,label,dt,button,a,summary,input:not([type='hidden']),textarea,select,[role='button'],[role='menuitem'],[role='menuitemcheckbox'],[role='menuitemradio'],[role='tab'],[role='switch']";
   const accountSettingsFields = new Map([
     ["search-user", "Search by username, full name, or email address"],
@@ -76,7 +86,13 @@
     ["user_profile_hireable", "Available for hire"],
     ["user_profile_spoken_language_preference_code", "Preferred spoken language"]
   ]);
-  const controls = `button,a,summary,input[type='search'],input[aria-label^='Find a repository'],.h-card input[type='submit'],[role='button'],[role='menuitem'],[role='menuitemradio'],[role='tab'],h2,h3,${contributionLegend},${settingsContent} :is(${settingsControls}),[role='menuitemcheckbox']`;
+  const controls = `button,a,summary,input[type='search'],input[aria-label^='Find a repository'],.h-card input[type='submit'],[role='button'],[role='menuitem'],[role='menuitemradio'],[role='tab'],h2,h3,${contributionLegend},:is(${settingsContent}, ${repositorySettingsContent}) :is(${settingsControls}),[role='menuitemcheckbox']`;
+  const newRepositoryControls = `${controls}, h1, label, input:not([type='hidden']), textarea, [role='switch'], [role='option']`;
+  const newRepositoryFieldNames = new Map([
+    ["owner-dropdown-header-button", "Owner"], ["repository-name-input", "Repository name"],
+    ["visibility-anchor-button", "Choose visibility"], ["add-readme", "Add README"],
+    ["add-gitignore", "Add .gitignore"], ["add-license", "Add license"]
+  ]);
   const repositoryNavigation = "nav[aria-label='Repository'], nav[aria-label='Repository navigation'], #repository-container-header";
   const profileNavigation = "nav[aria-label='User'], nav[aria-label='User profile']";
   const organizationNavigation = "nav[aria-label='Organization']";
@@ -140,6 +156,8 @@
     }
   }
   const sharedSettingsTerms = indexSettingsTerms(githubSettingsSharedTerms);
+  const repositorySettingsLabels = indexSettingsTerms(githubRepositorySettingsNavigationTerms);
+  const repositoryGeneralLabels = indexSettingsTerms(githubRepositoryGeneralTerms);
   const settingsTermsByPath = githubSettingsPages.flatMap(([paths, entries]) => {
     const definitions = indexSettingsTerms(entries);
     return paths.map((path) => [path, definitions]);
@@ -344,11 +362,22 @@
     if (location.pathname === "/search") return "search";
     if (["/", "/dashboard", "/dashboard/"].includes(location.pathname)) return "home";
     if (location.pathname === "/settings/profile") return "profile-settings";
+    if (newRepositoryForm()) return "new-repository";
+    if (repositorySettingsPage()) return "repository-settings";
     if (document.querySelector(settingsNavigation) ||
         (settingsTermGroups().length && document.querySelector(settingsContent))) return "settings";
     if (repoMain()) return "repository";
     if (organizationNav()) return "organization";
     return profileNav() ? "profile" : "";
+  }
+
+  function repositorySettingsPage() {
+    return /^\/[^/]+\/[^/]+\/settings(?:\/|$)/.test(location.pathname) &&
+      Boolean(document.querySelector(repositorySettingsNavigation));
+  }
+
+  function newRepositoryForm() {
+    return /^\/new\/?$/.test(location.pathname) ? document.getElementById("repository-name-input")?.closest("main form") : null;
   }
 
   function match(element) {
@@ -402,6 +431,19 @@
     }
     if (element.matches(searchTrigger)) return discoveryTerm(element, "Search");
     if (location.pathname === "/search") return matchSearch(element);
+    if (newRepositoryForm()) return matchNewRepository(element);
+    if (repositorySettingsPage() && !element.closest(repositoryNavigation)) {
+      if (element.closest(repositorySettingsNavigation)) {
+        const label = element instanceof HTMLAnchorElement && element.pathname.endsWith("/settings/actions")
+          ? "Actions general" : element.innerText.trim().split("\n")[0];
+        const term = repositorySettingsLabels.get(settingsLabel(label));
+        return term ? { element, term, label } : null;
+      }
+      if (location.pathname.replace(/\/$/, "").endsWith("/settings")) {
+        return matchSettingsContent(element, [repositoryGeneralLabels], repositorySettingsContent);
+      }
+      return null;
+    }
     if (element.closest(settingsNavigation)) return matchSettingsNavigation(element);
     if (element.matches("nav[aria-label='Breadcrumbs'] a[href='/settings']")) {
       return discoveryTerm(element, "Settings", "account-navigation");
@@ -468,6 +510,32 @@
       if (term) return { element, term, label: label.trim() };
     }
     return null;
+  }
+
+  function matchNewRepository(element) {
+    const context = "new-repository";
+    const label = ariaLabelText(element) || element.labels?.[0]?.innerText || element.innerText.trim();
+    const dialog = element.closest("[role='dialog'],dialog[open]");
+    const dialogTitle = ariaLabelText(dialog);
+    if (dialogTitle === "Choose a .gitignore template" || dialogTitle === "Choose a license") {
+      const result = termByLabel(element, label, context);
+      if (result || !element.matches("[role='option']") || !label) return result;
+      const help = discoveryTerm(element, dialogTitle, context);
+      return { ...help, label, term: { ...help.term, english: label } };
+    }
+    if (element.matches("[role='menuitemradio'],[role='menuitem']")) {
+      const trigger = element.closest("[role='menu']")?.getAttribute("aria-labelledby");
+      if (trigger === "visibility-anchor-button") return termByLabel(element, label.split("\n")[0], "new-repository-visibility");
+      if (trigger === "owner-dropdown-header-button") return discoveryTerm(element, "Owner", context);
+    }
+    if (!element.closest("main")) return null;
+
+    const labelIds = (element.getAttribute("aria-labelledby") || "").split(/\s+/);
+    const fieldName = newRepositoryFieldNames.get(element.id) ??
+      labelIds.map(id => newRepositoryFieldNames.get(id)).find(Boolean);
+    if (fieldName) return discoveryTerm(element, fieldName, context);
+    if (/^Use suggested repository name\b/i.test(label)) return discoveryTerm(element, "Use suggested repository name", context);
+    return termByLabel(element, settingsLabel(label.replace(/\(required\)/gi, "")), context);
   }
 
   function matchOrganization(element, navigation) {
@@ -661,9 +729,9 @@
     return null;
   }
 
-  function matchSettingsContent(element, groups) {
+  function matchSettingsContent(element, groups, content = settingsContent) {
     if (element.closest("[role='listbox']") ||
-        !element.matches(settingsControls) || !isSettingsControl(element)) return null;
+        !element.matches(settingsControls) || !isSettingsControl(element, content)) return null;
     const field = element.matches("input:not([type='submit']), select, textarea");
     const labels = [
       element.getAttribute("aria-label"),
@@ -691,9 +759,9 @@
     return sharedSettingsTerms.get(key) ?? aliases.get(key)?.find((term) => term.context === "settings-navigation");
   }
 
-  function isSettingsControl(element) {
+  function isSettingsControl(element, content) {
     // A settings page can render its menus in a portal outside the main pane.
-    if (element.closest(settingsContent)) {
+    if (element.closest(content)) {
       // Repository links in settings tables and user or app names stay untouched.
       return !(element instanceof HTMLAnchorElement && element.origin === location.origin &&
         /^\/[^/]+\/[^/]+\/?$/.test(element.pathname) &&
@@ -702,8 +770,8 @@
     const menu = element.closest(menus);
     if (!menu) return false;
     const label = menu.getAttribute("aria-labelledby");
-    if (label && document.getElementById(label)?.closest(settingsContent)) return true;
-    return Boolean(menu.id && document.querySelector(`${settingsContent} [aria-controls="${CSS.escape(menu.id)}"]`));
+    if (label && document.getElementById(label)?.closest(content)) return true;
+    return Boolean(menu.id && document.querySelector(`${content} [aria-controls="${CSS.escape(menu.id)}"]`));
   }
 
   function matchSettingsControlVariant(label, groups) {
@@ -711,7 +779,7 @@
     const key = settingsLabel(label);
     if (label.includes(":")) {
       const leadingLabel = settingsLabel(label.split(":")[0]);
-      if (["timeframe", "group by", "period", "scope", "notify me", "included usage alerts", "commit comments"].includes(leadingLabel)) {
+      if (["timeframe", "group by", "period", "scope", "notify me", "included usage alerts", "commit comments", "creation allowed by"].includes(leadingLabel)) {
         return findSettingsTerm(leadingLabel, groups);
       }
     }
@@ -790,7 +858,9 @@
       if (subscription) return subscription;
     }
     const kind = pageKind();
-    const element = container.closest(kind === "organization" ? `${controls}, ${organizationControls}` : controls);
+    const selector = kind === "new-repository" ? newRepositoryControls
+      : kind === "organization" ? `${controls}, ${organizationControls}` : controls;
+    const element = container.closest(selector);
     if (!element || (!kind && !element.closest(`${siteFooter}, ${globalHeader}`) && !globalMenuContext(element))) return null;
     const result = match(element);
     if (result) return result;
@@ -944,14 +1014,18 @@
     const query = search.value.trim().toLowerCase();
     results.replaceChildren();
     message.textContent = "";
-    const repo = repoMain();
+    const repositorySettings = repositorySettingsPage();
+    const repo = repositorySettings ? null : repoMain();
     const profile = profileNav();
     const organization = organizationNav();
-    const settings = document.querySelector(settingsContent);
-    const main = repo ?? settings ?? ((profile || organization) && document.querySelector("main"));
-    const settingsMenus = document.querySelectorAll(settingsNavigation);
+    const creation = newRepositoryForm();
+    const settings = document.querySelector(repositorySettings ? repositorySettingsContent : settingsContent);
+    const main = repo ?? settings ?? ((profile || organization || creation) && document.querySelector("main"));
+    const settingsMenus = document.querySelectorAll(repositorySettings ? repositorySettingsNavigation : settingsNavigation);
     if (!query || (!main && !settingsMenus.length)) return;
-    const pool = new Set(main?.querySelectorAll(organization ? `${controls}, ${organizationControls}` : controls));
+    const selector = creation ? newRepositoryControls
+      : organization ? `${controls}, ${organizationControls}` : controls;
+    const pool = new Set(main?.querySelectorAll(selector));
     for (const menu of settingsMenus) {
       for (const control of menu.querySelectorAll(controls)) pool.add(control);
     }
@@ -965,7 +1039,7 @@
       for (const control of section.querySelectorAll(controls)) pool.add(control);
     }
     for (const menu of document.querySelectorAll(menus)) {
-      if (rendered(menu)) for (const control of menu.querySelectorAll(controls)) pool.add(control);
+      if (rendered(menu)) for (const control of menu.querySelectorAll(selector)) pool.add(control);
     }
     const matches = new Map();
     const readmeAnchor = repo && readme(repo);
@@ -1078,7 +1152,9 @@
     pinned = keepOpen;
     projectForm.hidden = true;
     hintAction.hidden = true;
-    hintTitle.textContent = [result.term.english, result.term.chinese].filter(Boolean).join(" · ");
+    const compact = Boolean(result.element.closest(commitMessageOption));
+    hint.classList.toggle("commit-message-hint", compact);
+    hintTitle.textContent = compact ? result.term.chinese : [result.term.english, result.term.chinese].filter(Boolean).join(" · ");
     hintSummary.textContent = result.summary ?? result.term.summary;
     if (result.term.architectures?.length && navigator.userAgentData?.getHighEntropyValues) {
       browserArchitecture ??= navigator.userAgentData.getHighEntropyValues(["architecture", "bitness"])
@@ -1153,7 +1229,13 @@
       else dismissHint();
       return;
     }
-    const rect = current.element.getBoundingClientRect();
+    const commitOption = current.element.closest(commitMessageOption);
+    const openCommitTrigger = current.element.matches(commitMessageTrigger) && current.element.parentElement.matches("details[open]");
+    if (openCommitTrigger || (commitOption && !commitOption.closest("details").open)) {
+      dismissHint();
+      return;
+    }
+    const rect = (commitOption ?? current.element).getBoundingClientRect();
     const viewport = window.visualViewport;
     const gap = 9;
     const leftEdge = (viewport?.offsetLeft ?? 0) + gap;
@@ -1171,10 +1253,22 @@
     hint.style.maxWidth = `${Math.max(0, rightEdge - leftEdge)}px`;
     const width = hint.offsetWidth;
     const height = hint.scrollHeight + 2;
+    if (commitOption) {
+      const menuRight = commitOption.closest("[role='menu']")?.getBoundingClientRect().right ?? rect.right;
+      const left = Math.max(rect.right, menuRight) + gap;
+      const top = rect.top + (rect.height - height) / 2;
+      if (left + width > rightEdge || top < topEdge || top + height > bottomEdge) {
+        dismissHint();
+        return;
+      }
+      Object.assign(hint.style, { left: `${left}px`, top: `${top}px`, maxHeight: "none" });
+      targetOutline.hidden = true;
+      return;
+    }
     const nearbyMenu = current.element.closest(menus);
     const searchFilters = location.pathname === "/search"
       ? current.element.closest("[data-component='PageLayout.Pane']") : null;
-    const sidebar = current.element.closest(`${settingsNavigation}, ${organizationRepositorySidebar}`);
+    const sidebar = current.element.closest(`${settingsNavigation}, ${repositorySettingsNavigation}, ${organizationRepositorySidebar}`);
     const side = (nearbyMenu ?? searchFilters ?? sidebar)?.getBoundingClientRect();
     const available = Math.max(0, bottomEdge - topEdge);
     let left = rect.left;
@@ -1238,7 +1332,7 @@
   }
 
   function syncSettingsDialog() {
-    const dialogs = [...document.querySelectorAll(`${settingsContent} dialog:modal`)];
+    const dialogs = [...document.querySelectorAll(`:is(${settingsContent}, ${repositorySettingsContent}) dialog:modal`)];
     const dialog = dialogs.find((entry) => entry.contains(document.activeElement)) ?? dialogs.at(-1) ?? null;
     if (dialog === activeSettingsDialog) return;
     dismissHint();
@@ -1256,13 +1350,15 @@
     frame = 0;
     syncSettingsDialog();
     const kind = pageKind();
-    const searchOnPage = ["repository", "organization", "profile", "profile-settings", "settings"].includes(kind);
+    const searchOnPage = ["repository", "organization", "profile", "profile-settings", "settings", "repository-settings", "new-repository"].includes(kind);
     globalSearch = [...document.querySelectorAll(searchTrigger)].find(rendered) ?? null;
     dock.hidden = !kind || Boolean(activeSettingsDialog);
     search.hidden = !searchOnPage;
     search.placeholder = kind === "profile-settings" ? "搜索本页功能，如「公开邮箱」"
       : location.pathname === "/settings/admin" ? "搜索本页功能，如「导出账号数据」"
       : kind === "settings" ? "搜索设置入口，如「通知」"
+      : kind === "repository-settings" ? "搜索仓库设置，如「可见性」或「合并」"
+      : kind === "new-repository" ? "搜索本页功能，如「可见性」或「许可证」"
       : ["profile", "organization"].includes(kind) ? "搜索本页功能，如「仓库」" : "搜索本页功能，如「项目说明」";
     results.hidden = search.hidden;
     download.hidden = kind !== "repository";
@@ -1350,7 +1446,10 @@
   });
   document.addEventListener("click", (event) => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    const target = event.target instanceof Element ? event.target : null;
+    const commitTrigger = target?.closest(commitMessageTrigger);
+    if (commitTrigger?.parentElement?.matches("details:not([open])")) dismissHint();
+    const link = target?.closest("a[href]");
     if (releaseTarget && link && link.origin === location.origin && link.pathname === releaseTarget.pathname &&
         !link.closest(authoredContent)) {
       writePreference("session", pendingDownload, releaseTarget.pathname);

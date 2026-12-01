@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "GitHub 中文引导",
+    "description": "扩展的显示名称和工具栏标题"
+  },
+  "extensionDescription": {
+    "message": "从 GitHub 首页开始，用中英双语标签找项目、看懂仓库操作。",
+    "description": "扩展管理页显示的简介"
+  }
+}
