@@ -1,68 +1,198 @@
+<div align="center">
+
+<img src="icons/icon128.png" width="88" height="88" alt="GitHub 中文引导图标">
+
 # GitHub 中文引导
 
-第一次打开 GitHub 首页、搜索页或仓库页时，右下角会出现三个任务入口。「找项目」使用 GitHub 的仓库搜索，「认识仓库」带你找到 README，「下载软件」带你找发布版本。可以点「跳过」，以后从右下角的「中文引导」重新打开「新手引导」。
+**看懂按钮，找到入口，少在 GitHub 上迷路。**
 
-GitHub 首页的搜索入口和搜索结果的关键筛选项会显示简短中文。进入仓库后，把鼠标停在 `Issues`、`Code` 等已识别的入口上，中文说明会在旁边出现，移开鼠标即可收起。用键盘聚焦到这些入口，也能看到解释。
+给 GitHub 初学者的中文操作向导：鼠标停一下，看看这个功能是什么、下一步怎么做。
 
-在作者主页，可以悬停查看仓库和星标标签、筛选按钮，以及「热门仓库」「置顶项目」「成就」和「贡献活动」等区块。贡献热力图的标题、颜色图例和「查看更多活动」也有中文说明。作者名、仓库名、项目简介和 README 正文保留原文。
+![主分支版本 0.4.21](https://img.shields.io/badge/main-v0.4.21-2563EB?style=flat-square)
+![Microsoft Edge](https://img.shields.io/badge/Edge-推荐使用-0C8E78?style=flat-square&logo=microsoftedge&logoColor=white)
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-64748B?style=flat-square)
+![无需 API Key](https://img.shields.io/badge/API_Key-无需配置-64748B?style=flat-square)
 
-鼠标停在「关注／取消关注」「关注者／正在关注」、贡献年份和贡献统计说明上时，也能查看各自的用途。
+[**在 Edge 商店安装**][edge-store] · [功能演示](#功能演示) · [开始使用](#开始使用) · [详细指南](docs/usage.md) · [反馈问题][new-issue]
 
-在组织主页，可悬停查看顶部导航、置顶项目、仓库标记和列表筛选的用途。进入组织的 Repositories 页面后，可继续查看仓库搜索和排序的说明。右下角的「中文引导」也支持在这两类页面用中文找入口。
+</div>
 
-GitHub 页脚的服务条款、隐私、安全、运行状态、社区、文档、联系支持和各项隐私设置也有悬停说明。
+<br>
 
-想找项目时，点首页搜索入口旁的「带我找项目」，输入项目名或用途，例如 `screenshot`。搜索会打开 GitHub 的仓库结果，并在「Repositories · 仓库」旁解释怎么看结果。
+![先看原始英文界面，再悬停 Code、Issues、Pull requests 查看旁边出现的中文解释](docs/assets/hover-guide.gif)
 
-搜索结果页的分类、语言与高级筛选都有随鼠标出现的解释。点开「更多分类」或排序菜单后，也可以悬停在展开的选项上查看中文。编程语言名和搜索结果内容保留原文。
+<p align="center"><sub>真实操作录屏：保留 GitHub 原界面，在需要时显示中文说明。<a href="docs/assets/hover-guide.png">查看静态图</a></sub></p>
 
-搜索结果右上角「⋯」菜单里的搜索文档、提供反馈和高级搜索也支持悬停说明。
+## 它能帮你做什么
 
-GitHub 顶部「＋」新建菜单和左侧全局导航中的固定入口也可以悬停查看中文。左侧列表里的仓库名称照常显示原文。
+- **看懂入口**：`Code`、`Issues`、`Pull requests`、`Releases` 等常用入口，悬停或用 Tab 聚焦即可查看中文用途说明。
+- **找到下载位置**：从仓库页定位发布版本，在 Assets 中查看文件类型、系统和架构线索。
+- **完成新手任务**：「找项目」「认识仓库」「下载软件」三个入口，帮助你迈出第一步。
+- **用中文找功能**：在右下角面板输入「项目说明」或 `Star`，定位当前页面已识别的入口。
+- **按自己的节奏浏览**：随时切到「仅手动查询」，需要时再打开面板，不用一直显示悬停提示。
 
-点右上角头像，账号菜单中的切换账号、个人主页、设置和退出登录等入口也有悬停说明。
+**无需配置 API Key，无需调用在线翻译服务。**仓库名、作者名、项目简介和 README 正文保留原文；这里提供的是功能与操作解释。
 
-在「设置 → 公开资料」页，可以悬停查看资料字段、头像菜单、贡献隐私、开发者计划、求职资料和热门仓库设置的中文说明。公开邮箱无法选择时，可以悬停字段标题查看原因。
+## 安装
 
-个人设置侧栏的分组和链接支持悬停说明。展开「账单与许可」「互动管理」「工作规划」或「Copilot 设置」后，也可悬停查看其中的子菜单。
+### 推荐：Microsoft Edge 扩展商店
 
-在「设置 → 账号」页，可以悬停了解更改用户名、关联 Patreon、导出账号数据、设置接管人和删除账号。更改用户名和删除账号的弹窗也支持中文提示。
+1. 打开 [GitHub 中文引导的官方商店页面][edge-store]。
+2. 点击「获取」并确认「添加扩展」。
+3. 刷新已经打开的 GitHub 页面，从右下角「中文引导」开始。
 
-点开个人设置侧栏的任一入口，主内容区的主要标题、字段、选项和操作也可以悬停查看中文，包括账单子页、Copilot、开发者设置和常见确认框。右下角的搜索可以定位当前页已有说明的控件。
+也可以在 Edge 扩展商店中搜索 **GitHub 中文引导**。安装后无需再配置翻译引擎。
 
-在仓库页想找某个功能时，打开右下角的「中文引导」，输入「项目说明」或 `Star`，再选择结果。页面会滚到对应的位置，并在原处显示说明。
+### 本地加载：适合开发与试用主分支
 
-想暂时安静浏览时，可在面板里选「仅手动查询」。右下角会显示「中文引导 · 手动」，刷新同一标签页后仍记住选择。点开面板依然可以搜词、找下载或打开新手引导。在面板里点「恢复自动提示」，即可重新开启悬停和键盘聚焦提示。
+1. 在本仓库点击 **Code → Download ZIP**，下载后解压；也可以运行下面的克隆命令。
+2. 在 Edge 地址栏输入 `edge://extensions`，开启「开发人员模式」。
+3. 点击「加载解压缩的扩展」，选择**直接包含 `manifest.json` 的文件夹**。
+4. 确认扩展已启用，再刷新 GitHub 页面。
 
-可以在仓库首页试一下绿色 `Code` 菜单。打开后，`HTTPS`、`SSH`、`GitHub CLI` 和 `Download ZIP` 都有各自的帮助。说明随扩展打包，在 GitHub 页面上直接显示。
-
-想找作者打包好的软件，可以点「带我找下载」。有 Releases 入口时，会定位到发布入口，并在进入发布页后继续说明。如果页面没有可用的发布入口，或发布页明确显示没有发布版本，引导会带你查看 README 中的安装说明。
-
-在仓库页的中文引导中搜索「下载源码」，选择「Code → Download ZIP」，引导会打开代码菜单并定位到下载项。由你点击后才开始下载。
-
-在发布列表或单个版本页展开 Assets，悬停附件或用键盘聚焦，可查看扩展名的用途、文件名里的系统和架构线索，以及无法判断或有冲突的地方。浏览器提供架构信息时，引导会在本机比对。请按作者说明核对兼容性，再由你选择文件并点击下载。
-
-软件包和压缩包的提示里可以展开「下载慢或失败？」。点「复制原下载链接」会复制该附件的 GitHub 地址，供你在浏览器或常用下载工具中重试。手动查询模式下，展开 Assets 后可在引导面板搜文件名并打开同样的说明。
-
-## 在 Edge 试用
-
-1. 打开 `edge://extensions`。
-2. 开启开发人员模式，选择「加载解压缩的扩展」。
-3. 选择包含 `manifest.json` 的 `github-chinese-guide` 文件夹。
-4. 刷新已经打开的仓库页面。
-
-如果之前从另一个目录加载了第一版，可以先在扩展页关掉旧版，避免网页出现两个引导入口。
-
-## 自动化验证
-
-在项目根目录，用 Node.js 22 或以上版本运行以下命令。测试会启动独立的 Windows Edge 实例。默认回归访问公开 GitHub 页面，并用模拟页面验证部分需要登录的菜单和设置。无法连接 GitHub 时，可用最后一条命令走本地模拟页面，验证手动模式和下载帮助。
-
-```powershell
-node work/check-guide.mjs
-node work/check-guide.mjs --check-first-run
-node work/check-guide.mjs --check-repository-navigation
-node work/check-guide.mjs --check-watch-menu
-node work/check-guide.mjs --check-header-shortcuts
-node work/check-guide.mjs --check-organization
-node work/check-guide.mjs --check-manual-download-offline
+```bash
+git clone https://github.com/30IO/github-cn-guide.git
 ```
+
+> 商店版、[Release 版][releases]与 main 分支可能不一致，以你安装的版本为准。不要同时启用商店版和本地副本，以免出现两个引导入口。
+
+当前推荐在 **Windows + Microsoft Edge** 使用。扩展采用 Manifest V3；其他 Chromium 浏览器可尝试本地加载，但尚未经过与 Edge 同等范围的验证。
+
+## 功能演示
+
+### 01 · 下载前，先看懂文件名
+
+进入 Releases，展开 Assets，把鼠标移到附件名上，就能查看文件类型、系统与架构的线索。
+
+![悬停发布附件，查看 Linux deb 软件包、系统与架构等中文提示](docs/assets/release-assets.gif)
+
+[查看静态图](docs/assets/release-assets.png)
+
+- 区分 `.exe`、`.msi`、`.dmg`、`.deb` 和常见压缩包的用途。
+- 查看 Windows、Linux、macOS，以及 x64、ARM64 等文件名标记。
+- 对部分源码、调试与校验附件给出解释；遇到信息缺失或冲突，也会提示进一步核对。
+- 下载失败时，可在帮助中复制附件的 **GitHub 原下载链接**。
+
+**提示来自文件名与扩展名，不是软件包检测结果。**安装前仍需核对作者的兼容性和使用说明；`Source code` 源码归档不等于安装包。
+
+### 02 · 认识 README，找到项目说明
+
+README 通常是了解项目用途和安装方式的起点。扩展会解释这个区块的作用，保留正文，让你继续按作者的说明阅读。
+
+![在 README 区块查看中文用途说明，项目正文保持原文](docs/assets/readme-hint.gif)
+
+[查看静态图](docs/assets/readme-hint.png)
+
+这项功能不会自动翻译或总结任意项目的 README 正文。
+
+### 03 · 新手步骤与手动查询，随时打开
+
+从右下角面板打开「新手引导」，选择当前要做的事；也可以切到「仅手动查询」，在需要时主动找功能。
+
+<p align="center">
+  <img src="docs/assets/beginner-panel.gif" width="480" alt="展开新手任务卡片，再打开中文引导面板查看查询框和手动模式入口">
+</p>
+
+<p align="center"><a href="docs/assets/beginner-panel.png">查看静态图</a></p>
+
+<sub>以上 GIF 来自真实录屏，已裁去浏览器地址／搜索栏与系统任务栏。录屏版本与当前版本可能存在少量界面差异。</sub>
+
+## 开始使用
+
+**第一次访问 GitHub**：在首次出现的引导中选择「找项目」「认识仓库」或「下载软件」。点了「跳过」也没关系，之后可以从右下角再次打开「新手引导」。
+
+**只想看懂某个按钮**：把鼠标停在已支持的入口上，或用 Tab 聚焦它，查看旁边的中文说明。
+
+**不知道功能在哪里**：打开「中文引导」，输入「项目说明」、`Star` 或想找的功能，再选择结果，页面会定位到对应位置。
+
+**想直接下载软件**：点击「带我找下载」，先看 Releases；没有可用发布版本时，按引导查看 README 中的安装说明。
+
+**想安静浏览**：点击「仅手动查询」。同一标签页刷新后仍记住选择，点击「恢复自动提示」可重新开启。
+
+更多操作见 [完整使用指南](docs/usage.md)，包括页面覆盖范围、Code 菜单、源码下载和下载失败时的处理方式。
+
+## 常见问题
+
+<details>
+<summary><strong>为什么安装后没有提示？</strong></summary>
+
+确认扩展已启用并允许在 GitHub 运行，刷新安装前已打开的页面，再试试 `Code` 等已支持的入口。若处于「仅手动查询」模式，可恢复自动提示。
+
+当前匹配范围为 `https://github.com/*`，不包括 GitHub Enterprise 自建域名、GitHub Pages 或其他网站。GitHub 改版、账号权限与实验界面也可能影响匹配。
+
+</details>
+
+<details>
+<summary><strong>它会把整页英文翻成中文吗？</strong></summary>
+
+不会。它解释已识别的页面入口与操作，保留原始内容，不是整页翻译器。未支持的入口也不会被强行替换。
+
+</details>
+
+<details>
+<summary><strong>它会替我选择或自动下载软件吗？</strong></summary>
+
+不会。它帮助定位入口、解释文件名线索，最后由你核对作者说明并点击下载。扩展不会检查软件包内部内容，也不保证文件兼容或安全。
+
+</details>
+
+<details>
+<summary><strong>更新了本地文件，为什么还是旧界面？</strong></summary>
+
+在 `edge://extensions` 对这个扩展点击「重新加载」，再刷新 GitHub 页面。如果出现重复入口，请关闭商店版或本地副本中的一个。
+
+</details>
+
+## 数据与权限
+
+- 当前版本的中文词条与解释随扩展打包，在 GitHub 页面本地匹配；没有接入在线翻译、AI 接口或统计上报服务。
+- 通过浏览器的本地／会话存储记住首次引导、当前标签页的提示模式与任务进度。
+- 用户点击「复制原下载链接」时，才尝试写入剪贴板；搜索和下载仍通过 GitHub 原有页面进行。
+- 当前清单仅向 `https://github.com/*` 注入内容脚本，没有声明额外的 `permissions` 权限项。
+
+实现可查看 [manifest.json](manifest.json) 和 [guide.js](guide.js)。这里说明的是扩展自身行为，不替代 GitHub 或浏览器的数据处理规则。
+
+## 反馈与参与
+
+欢迎 [提交问题或建议][new-issue]。为便于复现，建议说明：
+
+- 出问题的页面地址，以及具体按钮或完整附件名。
+- 你看到的提示、期望的解释，以及相关截图。
+- 浏览器版本、扩展版本、系统类型，是否开启手动查询。
+
+截图前请遮挡令牌、私人邮箱和私有仓库内容。提交改进时，尽量围绕一个具体入口或问题展开，并补充复现步骤。
+
+## 开发与维护
+
+这是一个原生 JavaScript 浏览器扩展，**无需安装 npm 依赖或执行构建**，可直接按上面的本地加载方式调试。
+
+- `manifest.json`：版本、页面匹配与内容脚本声明。
+- `guide.js`：提示面板、页面识别、任务与交互逻辑。
+- `terms.js` / `settings-terms.js`：常用页面与设置页的中文词条。
+- `release-files.js`：发布附件的文件名分类与系统／架构线索。
+- `labels.css`：注入标签的样式。
+- `docs/`：使用指南、GIF 和静态预览。
+
+安装 Node.js 后，可在仓库根目录运行语法检查：
+
+```bash
+node --check guide.js
+node --check terms.js
+node --check settings-terms.js
+node --check release-files.js
+```
+
+语法检查不能代替浏览器验证。修改后请重新加载扩展，实际检查悬停、Tab 聚焦、手动模式、首次引导与下载帮助。
+
+需要更新动图时，使用原始录屏运行：
+
+```bash
+python -m pip install imageio-ffmpeg
+python scripts/generate_demo_gifs.py --input "recording.mkv"
+```
+
+裁切区间与尺寸在 [生成脚本](scripts/generate_demo_gifs.py) 中集中维护。原始录屏不随仓库发布。
+
+[edge-store]: https://microsoftedge.microsoft.com/addons/detail/github-%E4%B8%AD%E6%96%87%E5%BC%95%E5%AF%BC/hcnheonamhgpgobolfophgdijaepajhj
+[releases]: https://github.com/30IO/github-cn-guide/releases
+[new-issue]: https://github.com/30IO/github-cn-guide/issues/new
