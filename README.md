@@ -8,7 +8,7 @@
 
 给 GitHub 初学者的中文操作向导：鼠标停一下，看看这个功能是什么、下一步怎么做。
 
-![主分支版本 0.4.21](https://img.shields.io/badge/main-v0.4.21-2563EB?style=flat-square)
+![主分支版本 0.4.22](https://img.shields.io/badge/main-v0.4.22-2563EB?style=flat-square)
 ![Microsoft Edge](https://img.shields.io/badge/Edge-推荐使用-0C8E78?style=flat-square&logo=microsoftedge&logoColor=white)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-64748B?style=flat-square)
 ![无需 API Key](https://img.shields.io/badge/API_Key-无需配置-64748B?style=flat-square)

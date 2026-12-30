@@ -51,6 +51,9 @@
     .results { display:grid; gap:3px; }
     .result,.task,.panel-link { background:none; border:0; border-radius:7px; text-align:left; padding:7px 8px; }
     .result:hover,.result:focus-visible,.task:hover,.task:focus-visible,.panel-link:hover,.panel-link:focus-visible { background:var(--wash); }
+    .panel-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:9px; }
+    .feedback-link { margin-inline-start:auto; color:var(--accent); text-decoration:none; white-space:nowrap; }
+    .feedback-link:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
     .result span,.task span { display:block; }
     .tasks { display:grid; gap:4px; margin:8px 0; }
     .tasks .task { border:1px solid var(--line); }
@@ -88,6 +91,7 @@
   ]);
   const controls = `button,a,summary,input[type='search'],input[aria-label^='Find a repository'],.h-card input[type='submit'],[role='button'],[role='menuitem'],[role='menuitemradio'],[role='tab'],h2,h3,${contributionLegend},:is(${settingsContent}, ${repositorySettingsContent}) :is(${settingsControls}),[role='menuitemcheckbox']`;
   const newRepositoryControls = `${controls}, h1, label, input:not([type='hidden']), textarea, [role='switch'], [role='option']`;
+  const newIssueControls = `${controls}, h1, legend, label, input:not([type='hidden']), textarea, [role='option']`;
   const newRepositoryFieldNames = new Map([
     ["owner-dropdown-header-button", "Owner"], ["repository-name-input", "Repository name"],
     ["visibility-anchor-button", "Choose visibility"], ["add-readme", "Add README"],
@@ -179,14 +183,18 @@
   search.setAttribute("aria-label", "搜索本页已识别的功能");
   const results = create("div", "results");
   const findProject = makeButton("small", "带我找项目", () => guideProject());
-  findProject.style.marginTop = "9px";
   const download = makeButton("small", "带我找下载", guideDownload);
-  download.style.marginTop = "9px";
   const message = create("p", "message");
   message.setAttribute("role", "status");
   const panelMain = create("div", "panel-main");
   const reopenIntro = makeButton("panel-link", "新手引导", () => showIntro(true));
-  panelMain.append(help, search, message, results, download, findProject, reopenIntro);
+  const feedback = create("a", "panel-link feedback-link", "反馈与建议");
+  feedback.href = "https://github.com/30IO/github-cn-guide/issues/new";
+  feedback.target = "_blank";
+  feedback.rel = "noopener noreferrer";
+  const panelActions = create("div", "panel-actions");
+  panelActions.append(download, findProject, reopenIntro, feedback);
+  panelMain.append(help, search, message, results, panelActions);
   const intro = create("section", "onboarding");
   intro.hidden = true;
   intro.setAttribute("aria-label", "首次使用");
@@ -246,6 +254,7 @@
   hintAction.hidden = true;
   const projectForm = create("form", "project-form");
   projectForm.hidden = true;
+  const projectInstructions = create("p", "help");
   const projectInput = create("input", "search");
   projectInput.type = "search";
   projectInput.required = true;
@@ -253,8 +262,9 @@
   projectInput.setAttribute("aria-label", "输入要找的项目名或用途");
   const submitProject = create("button", "small", "搜仓库");
   submitProject.type = "submit";
-  projectForm.append(projectInput, submitProject);
-  hint.append(hintHeading, hintSummary, hintDetails, downloadHelp, hintAction, projectForm);
+  projectForm.append(projectInstructions, projectInput, submitProject);
+  panelActions.before(projectForm);
+  hint.append(hintHeading, hintSummary, hintDetails, downloadHelp, hintAction);
   const projectShortcut = makeButton("project-shortcut", "带我找项目", () => guideProject());
   projectShortcut.hidden = true;
   root.append(style, targetOutline, projectShortcut, hint, dock);
@@ -363,6 +373,7 @@
     if (["/", "/dashboard", "/dashboard/"].includes(location.pathname)) return "home";
     if (location.pathname === "/settings/profile") return "profile-settings";
     if (newRepositoryForm()) return "new-repository";
+    if (newIssueForm()) return "new-issue";
     if (repositorySettingsPage()) return "repository-settings";
     if (document.querySelector(settingsNavigation) ||
         (settingsTermGroups().length && document.querySelector(settingsContent))) return "settings";
@@ -378,6 +389,29 @@
 
   function newRepositoryForm() {
     return /^\/new\/?$/.test(location.pathname) ? document.getElementById("repository-name-input")?.closest("main form") : null;
+  }
+
+  function newIssueForm() {
+    return /^\/[^/]+\/[^/]+\/issues\/new\/?$/.test(location.pathname)
+      ? document.getElementById("issue-create-pane-title")?.closest("main") : null;
+  }
+
+  function matchNewIssue(element) {
+    const labelledBy = (element.getAttribute("aria-labelledby") ?? "").trim().split(/\s+/);
+    const labels = [
+      element.getAttribute("aria-label"),
+      labelledBy.map(id => document.getElementById(id)?.textContent).join(" "),
+      element.labels?.[0]?.textContent,
+      element.getAttribute("placeholder"),
+      element.innerText
+    ];
+    for (const label of labels) {
+      if (!label || label.length > 170) continue;
+      const clean = label.trim().replace(/\s*\(\s*(?:control|ctrl|command|⌘|shift|alt)\b[\s\S]*\)$/i, "").replace(/\s*\*$/, "");
+      const term = termByLabel(element, /^Status:/i.test(clean) ? "Status" : clean, "new-issue");
+      if (term) return term;
+    }
+    return null;
   }
 
   function match(element) {
@@ -432,6 +466,7 @@
     if (element.matches(searchTrigger)) return discoveryTerm(element, "Search");
     if (location.pathname === "/search") return matchSearch(element);
     if (newRepositoryForm()) return matchNewRepository(element);
+    if (newIssueForm()?.contains(element)) return matchNewIssue(element);
     if (repositorySettingsPage() && !element.closest(repositoryNavigation)) {
       if (element.closest(repositorySettingsNavigation)) {
         const label = element instanceof HTMLAnchorElement && element.pathname.endsWith("/settings/actions")
@@ -859,6 +894,7 @@
     }
     const kind = pageKind();
     const selector = kind === "new-repository" ? newRepositoryControls
+      : kind === "new-issue" ? newIssueControls
       : kind === "organization" ? `${controls}, ${organizationControls}` : controls;
     const element = container.closest(selector);
     if (!element || (!kind && !element.closest(`${siteFooter}, ${globalHeader}`) && !globalMenuContext(element))) return null;
@@ -875,7 +911,7 @@
     launch.setAttribute("aria-expanded", String(open));
     if (open) (search.hidden ? (findProject.hidden ? reopenIntro : findProject) : search).focus();
     else {
-      if (projectForm.parentElement === panelMain) projectForm.hidden = true;
+      projectForm.hidden = true;
       if (onReleasesPage()) writePreference("session", pendingDownload, null);
     }
   }
@@ -980,23 +1016,11 @@
     const instructions = task === "understand" ? "先搜一个项目，打开仓库后会带你看项目说明。"
       : task === "download" ? "先搜一个项目，打开仓库后会帮你找发布版本。"
       : "知道项目名就直接输入。只知道用途，可以试试英文关键词。";
-    if (!globalSearch || !rendered(globalSearch)) {
-      dismissHint();
-      setPanel(true);
-      panelMain.append(projectForm);
-      message.textContent = instructions;
-      projectForm.hidden = false;
-      projectInput.focus();
-      return;
-    }
-    setPanel(false);
-    globalSearch.scrollIntoView({ block: "nearest" });
-    const result = discoveryTerm(globalSearch, "Search");
-    showHint({ ...result, term: { ...result.term, english: "", chinese: "带我找项目",
-      summary: instructions, detail: "" } }, true);
-    hint.append(projectForm);
+    if (!intro.hidden) finishIntro();
+    dismissHint();
+    setPanel(true);
+    projectInstructions.textContent = instructions;
     projectForm.hidden = false;
-    positionHint();
     projectInput.focus({ preventScroll: true });
   }
 
@@ -1019,11 +1043,13 @@
     const profile = profileNav();
     const organization = organizationNav();
     const creation = newRepositoryForm();
+    const issueForm = newIssueForm();
     const settings = document.querySelector(repositorySettings ? repositorySettingsContent : settingsContent);
-    const main = repo ?? settings ?? ((profile || organization || creation) && document.querySelector("main"));
+    const main = issueForm ?? repo ?? settings ?? ((profile || organization || creation) && document.querySelector("main"));
     const settingsMenus = document.querySelectorAll(repositorySettings ? repositorySettingsNavigation : settingsNavigation);
     if (!query || (!main && !settingsMenus.length)) return;
     const selector = creation ? newRepositoryControls
+      : issueForm ? newIssueControls
       : organization ? `${controls}, ${organizationControls}` : controls;
     const pool = new Set(main?.querySelectorAll(selector));
     for (const menu of settingsMenus) {
@@ -1150,7 +1176,6 @@
     clearTimeout(hideTimer);
     current = result;
     pinned = keepOpen;
-    projectForm.hidden = true;
     hintAction.hidden = true;
     const compact = Boolean(result.element.closest(commitMessageOption));
     hint.classList.toggle("commit-message-hint", compact);
@@ -1316,7 +1341,7 @@
   }
 
   function queueHint(result, keyboard = false) {
-    if (!projectForm.hidden && !hint.hidden) return;
+    if (!projectForm.hidden && projectForm.contains(root.activeElement)) return;
     if (!keyboard && result?.element === hovered?.element) return;
     hovered = result;
     clearTimeout(hoverTimer);
@@ -1350,7 +1375,7 @@
     frame = 0;
     syncSettingsDialog();
     const kind = pageKind();
-    const searchOnPage = ["repository", "organization", "profile", "profile-settings", "settings", "repository-settings", "new-repository"].includes(kind);
+    const searchOnPage = ["repository", "organization", "profile", "profile-settings", "settings", "repository-settings", "new-repository", "new-issue"].includes(kind);
     globalSearch = [...document.querySelectorAll(searchTrigger)].find(rendered) ?? null;
     dock.hidden = !kind || Boolean(activeSettingsDialog);
     search.hidden = !searchOnPage;
@@ -1359,6 +1384,7 @@
       : kind === "settings" ? "搜索设置入口，如「通知」"
       : kind === "repository-settings" ? "搜索仓库设置，如「可见性」或「合并」"
       : kind === "new-repository" ? "搜索本页功能，如「可见性」或「许可证」"
+      : kind === "new-issue" ? "搜索本页功能，如「标题」或「添加附件」"
       : ["profile", "organization"].includes(kind) ? "搜索本页功能，如「仓库」" : "搜索本页功能，如「项目说明」";
     results.hidden = search.hidden;
     download.hidden = kind !== "repository";
@@ -1432,6 +1458,9 @@
   search.addEventListener("input", searchPage);
   search.addEventListener("keydown", (event) => {
     if (event.key === "Enter") results.querySelector("button")?.click();
+  });
+  projectForm.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.isComposing) event.stopPropagation();
   });
   projectForm.addEventListener("submit", (event) => {
     event.preventDefault();
