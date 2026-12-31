@@ -32,73 +32,26 @@
   },
   {
     "name": "release-assets",
-    "width": 960,
-    "height": 540,
+    "width": 1080,
+    "height": 720,
     "fps": 12,
-    "bytes": 1269028,
-    "source_clips": [
-      [
-        138.2,
-        145.4,
-        [
-          450,
-          760,
-          1440,
-          810
-        ],
-        0.8
-      ]
-    ]
+    "bytes": 820939,
+    "source": "release-assets.mkv"
   },
   {
-    "name": "readme-hint",
-    "width": 960,
-    "height": 540,
+    "name": "find-project",
+    "width": 1080,
+    "height": 720,
     "fps": 12,
-    "bytes": 596306,
-    "source_clips": [
-      [
-        151.8,
-        157.8,
-        [
-          0,
-          220,
-          1600,
-          900
-        ],
-        0.6
-      ]
-    ]
+    "bytes": 292555,
+    "source": "find-project.mkv"
   },
   {
-    "name": "beginner-panel",
-    "width": 600,
-    "height": 640,
+    "name": "issue-feedback",
+    "width": 1080,
+    "height": 720,
     "fps": 12,
-    "bytes": 383663,
-    "source_clips": [
-      [
-        149.2,
-        150.2,
-        [
-          1780,
-          780,
-          740,
-          790
-        ],
-        1.2
-      ],
-      [
-        103.3,
-        105.0,
-        [
-          1780,
-          780,
-          740,
-          790
-        ],
-        1.2
-      ]
-    ]
+    "bytes": 372645,
+    "source": "issue-feedback.mkv"
   }
 ]

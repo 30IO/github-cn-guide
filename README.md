@@ -17,11 +17,11 @@
 
 </div>
 
-在 `Releases`（发布版本）里展开 `Assets`（附件）。把鼠标停在文件名上，看看后缀代表哪类文件，哪些标记说明了系统和处理器架构。
+在 `Releases`（发布版本）里展开 `Assets`（附件）。同样是 Windows 的 `.exe` 文件，`x64` 和 `arm64` 有什么区别？把鼠标停在文件名上就能看中文提示。
 
-![悬停 OBS Studio 的发布附件，查看 .deb 软件包、Linux 和 x64 架构提示](docs/assets/release-assets.gif)
+![在 PowerToys 发布页依次悬停 x64、ARM64 两个 Windows 可执行文件和 Source code 源码包，查看中文说明](docs/assets/release-assets.gif)
 
-<p align="center"><sub>图中的 <code>.deb</code> 通常用于 Debian 系 Linux，<code>x86_64</code> 表示 x64 架构。<a href="docs/assets/release-assets.png">查看静态图</a></sub></p>
+<p align="center"><sub>演示中浏览器报告的架构是 x64，与文件名中的 <code>x64</code> 一致。<code>arm64</code> 表示另一种架构，<code>Source code</code> 是源码包。<a href="docs/assets/release-assets.png">查看静态图</a></sub></p>
 
 **文件名和扩展名只能提供线索。** 扩展不会检查包内内容、替你选择文件或自动下载。请按作者的安装说明核对兼容性。
 
@@ -90,7 +90,15 @@ git clone https://github.com/30IO/github-cn-guide.git
 
 ## 功能演示
 
-### 01 · 悬停查看按钮用途
+### 01 · 在面板里找项目
+
+在 GitHub 首页或搜索页打开「中文引导 → 带我找项目」。试着输入 `PowerToys`，点「搜仓库」，再从搜索结果中点击 `microsoft/PowerToys` 进入仓库。
+
+![在中文引导面板输入 PowerToys，点击搜仓库，从结果列表进入微软的 PowerToys 仓库](docs/assets/find-project.gif)
+
+[查看静态图](docs/assets/find-project.png)
+
+### 02 · 悬停查看按钮用途
 
 把鼠标移到 `Code`、`Issues`、`Pull requests` 等已支持的入口上，或用 Tab 键聚焦它们，就能在旁边看到中文解释。
 
@@ -98,25 +106,15 @@ git clone https://github.com/30IO/github-cn-guide.git
 
 [查看静态图](docs/assets/hover-guide.png)
 
-### 02 · 认识 README，找到项目说明
+### 03 · 从面板反馈问题
 
-把鼠标停在 README 标签上，展开「操作细节」，看看哪些关键词能帮你找到安装方法。
+点「中文引导 → 反馈与建议」打开本项目的新建 Issue 页面。把鼠标移到标题、描述、附件区和 `Create` 按钮上，就能看到各自的中文说明。
 
-![在 README 区块查看中文用途说明，项目正文保持原文](docs/assets/readme-hint.gif)
+![从仓库页打开反馈与建议，在示例表单中依次查看标题、描述、添加附件和提交议题的中文提示](docs/assets/issue-feedback.gif)
 
-[查看静态图](docs/assets/readme-hint.png)
+[查看静态图](docs/assets/issue-feedback.png)
 
-### 03 · 新手步骤与手动查询，随时打开
-
-在右下角面板打开「新手引导」，或点「仅手动查询」暂停悬停和键盘聚焦提示。刷新同一标签页仍会记住选择。需要时点「恢复自动提示」即可。
-
-<p align="center">
-  <img src="docs/assets/beginner-panel.gif" width="480" alt="展开新手任务卡片，再打开中文引导面板查看查询框和手动模式入口">
-</p>
-
-<p align="center"><a href="docs/assets/beginner-panel.png">查看静态图</a></p>
-
-<sub>以上 GIF 来自真实录屏，已裁去浏览器地址／搜索栏与系统任务栏。录屏版本与当前版本可能存在少量界面差异。</sub>
+<sub>下载、找项目和反馈演示使用 v0.4.22，按钮悬停演示沿用早期录屏。反馈演示后半段使用本地示例表单，中文提示由扩展显示。实际提交需要登录 GitHub。</sub>
 
 ## 常见问题
 
@@ -126,6 +124,13 @@ git clone https://github.com/30IO/github-cn-guide.git
 确认扩展已启用并允许在 GitHub 运行，刷新安装前已打开的页面，再试试 `Code` 等已支持的入口。若处于「仅手动查询」模式，可恢复自动提示。
 
 当前匹配范围为 `https://github.com/*`，不包括 GitHub Enterprise 自建域名、GitHub Pages 或其他网站。GitHub 改版、账号权限与实验界面也可能影响匹配。
+
+</details>
+
+<details>
+<summary><strong>怎样暂时关闭悬停提示？</strong></summary>
+
+在右下角面板点「仅手动查询」，即可暂停悬停和键盘聚焦提示，仍能在面板里查找功能。刷新同一标签页后会保留选择。需要时点「恢复自动提示」即可。
 
 </details>
 
@@ -191,14 +196,14 @@ node --check release-files.js
 
 语法检查不能代替浏览器验证。修改后请重新加载扩展，实际检查悬停、Tab 聚焦、手动模式、首次引导与下载帮助。
 
-需要更新动图时，使用原始录屏运行：
+更新下载、找项目和反馈演示时，将剪好的三段录屏命名为 `release-assets.mkv`、`find-project.mkv` 和 `issue-feedback.mkv`，放进同一个目录。以下命令会生成动图和配套静态图，保留原有悬停演示。
 
 ```bash
 python -m pip install imageio-ffmpeg
-python scripts/generate_demo_gifs.py --input "recording.mkv"
+python scripts/generate_demo_gifs.py --recordings "录屏目录"
 ```
 
-裁切区间与尺寸在 [生成脚本](scripts/generate_demo_gifs.py) 中集中维护。原始录屏不随仓库发布。
+如需单独重建悬停演示，使用 `python scripts/generate_demo_gifs.py --input "recording.mkv"`。裁切区间、尺寸和静态图取帧时间见 [生成脚本](scripts/generate_demo_gifs.py)。原始录屏不随仓库发布。
 
 ## 许可证
 
